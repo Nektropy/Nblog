@@ -394,15 +394,32 @@ function renderMarkdown(src, prefix = "") {
 const CN_MONTHS = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
 
 function dateParts(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
+  // 支持三种写法：
+  //   2026-11-28            当天 00:00
+  //   2026-11-28 21:30      带时间，同一天也能分出先后
+  //   2026-11-28T21:30      同上（ISO 的写法）
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(String(iso).trim());
+  if (!m) throw new Error(`date 格式不对：「${iso}」。应该写成 2026-11-28 或 2026-11-28 21:30`);
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const hasTime = m[4] !== undefined;
+  const hh = hasTime ? Number(m[4]) : 10;
+  const mm = hasTime ? Number(m[5]) : 0;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) throw new Error(`date 日期不合法：「${iso}」`);
+  if (hh > 23 || mm > 59) throw new Error(`date 时间不合法：「${iso}」`);
+
+  const pad = (n) => String(n).padStart(2, "0");
   return {
     year: y,
-    month: m,
+    month: mo,
     day: d,
-    dot: `${y} · ${String(m).padStart(2, "0")} · ${String(d).padStart(2, "0")}`,
-    short: `${String(m).padStart(2, "0")} · ${String(d).padStart(2, "0")}`,
-    monthCn: CN_MONTHS[m - 1],
-    rfc822: new Date(Date.UTC(y, m - 1, d, 2, 0, 0)).toUTCString(),
+    hasTime,
+    time: hasTime ? `${pad(hh)}:${pad(mm)}` : "",
+    // 排序用：同一天靠时间分先后
+    sortKey: `${y}-${pad(mo)}-${pad(d)}T${pad(hh)}:${pad(mm)}`,
+    dot: `${y} · ${pad(mo)} · ${pad(d)}${hasTime ? "\u3000" + pad(hh) + ":" + pad(mm) : ""}`,
+    short: `${pad(mo)} · ${pad(d)}`,
+    monthCn: CN_MONTHS[mo - 1],
+    rfc822: new Date(y, mo - 1, d, hh, mm, 0).toUTCString(),
   };
 }
 
@@ -451,11 +468,13 @@ function loadPosts() {
     const words = data.words ? Number(data.words) : countWords(body);
     const tags = Array.isArray(data.tags) ? data.tags : [];
     const hasCode = /```\s*\w*\n[\s\S]*?```/.test(body);
+    const dates = dateParts(data.date);
     return {
       slug,
       file,
       title: data.title,
       date: data.date,
+      sortKey: dates.sortKey,
       tags,
       kind: tags[0] || "随笔",
       draft: data.draft === true,
@@ -467,13 +486,12 @@ function loadPosts() {
       url: `posts/${slug}.html`,
     };
   });
-  posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  posts.sort((a, b) => (a.sortKey < b.sortKey ? 1 : a.sortKey > b.sortKey ? -1 : a.slug.localeCompare(b.slug)));
   // 场次号：从最早的算起，sceneBase 之前的都算「前史」，这样新文章不会改动旧编号
   const base = Number(SITE.sceneBase) || 0;
   posts.forEach((p, i) => {
-    const d = dateParts(p.date);
     Object.assign(p, {
-      ...d,
+      ...dateParts(p.date),
       index: i,
       scene: base + (posts.length - i),
       sceneLabel: `第 ${base + (posts.length - i)} 场`,
@@ -865,10 +883,11 @@ function slugify(title) {
 
 function newPost(title, slugArg) {
   const today = new Date();
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
-    today.getDate()
-  ).padStart(2, "0")}`;
-  const slug = (slugArg || "").trim() || slugify(title) || `post-${iso.replace(/-/g, "")}`;
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())} ${pad(
+    today.getHours()
+  )}:${pad(today.getMinutes())}`;
+  const slug = (slugArg || "").trim() || slugify(title) || `post-${iso.slice(0, 10).replace(/-/g, "")}`;
   const file = path.join(DIR.posts, `${slug}.md`);
   if (fs.existsSync(file)) {
     console.error(`\n已经有一篇叫这个名字的文章：content/posts/${slug}.md

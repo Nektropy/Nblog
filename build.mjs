@@ -25,6 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -696,6 +697,12 @@ function copyImages() {
 
 function build() {
   templateCache.clear();
+  // 样式/脚本带内容指纹：改了立刻生效，没改就继续用缓存
+  const assetVersion = createHash("sha1")
+    .update(read(path.join(DIR.theme, "style.css")))
+    .update(read(path.join(DIR.theme, "theme.js")))
+    .digest("hex")
+    .slice(0, 8);
   const all = loadPosts();
   const posts = all.filter((p) => !p.draft);
   const newest = posts[0] || null;
@@ -703,6 +710,7 @@ function build() {
 
   const common = {
     site: SITE,
+    assetVersion,
     prefix: "",
     isHome: false,
     isArchive: false,

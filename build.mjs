@@ -217,7 +217,7 @@ function highlight(code, lang) {
    3. Markdown：标题 / 段落 / 列表 / 引用 / 表格 / 代码块 / 行内
    ============================================================ */
 
-function inline(text) {
+function inline(text, prefix = "") {
   const codes = [];
   let s = String(text).replace(/`([^`]+)`/g, (_, c) => {
     codes.push(c);
@@ -226,7 +226,9 @@ function inline(text) {
   s = esc(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => {
     if (/^(javascript|data|vbscript):/i.test(src)) return "";
-    return `<img src="${src}" alt="${alt}" loading="lazy">`;
+    // 图片统一写 images/xxx.png，不用管当前页面在第几层
+    const path = src.startsWith("images/") ? prefix + src : src;
+    return `<img src="${path}" alt="${alt}" loading="lazy">`;
   });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
     if (/^(javascript|data|vbscript):/i.test(href)) return label;
@@ -273,7 +275,7 @@ function parseFrontmatter(src) {
   return { data, body: src.slice(m[0].length) };
 }
 
-function renderMarkdown(src) {
+function renderMarkdown(src, prefix = "") {
   const lines = src.replace(/\r\n/g, "\n").split("\n");
   const out = [];
   const toc = [];
@@ -318,7 +320,7 @@ function renderMarkdown(src) {
       const level = h[1].length;
       const id = `s${toc.length + 1}`;
       if (level === 2) toc.push({ id, text: h[2].replace(/[*`]/g, "").trim() });
-      out.push(`<h${level} id="${id}">${inline(h[2])}</h${level}>`);
+      out.push(`<h${level} id="${id}">${inline(h[2], prefix)}</h${level}>`);
       i++;
       continue;
     }
@@ -334,7 +336,7 @@ function renderMarkdown(src) {
     if (/^>\s?/.test(line)) {
       const buf = [];
       while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
-      const paras = buf.join("\n").split(/\n\s*\n/).map((p) => `<p>${inline(p.trim())}</p>`);
+      const paras = buf.join("\n").split(/\n\s*\n/).map((p) => `<p>${inline(p.trim(), prefix)}</p>`);
       out.push(`<blockquote>${paras.join("")}</blockquote>`);
       continue;
     }
@@ -349,9 +351,9 @@ function renderMarkdown(src) {
       while (i < lines.length && /^\|/.test(lines[i])) rows.push(cells(lines[i++]));
       out.push(
         `<div class="table-wrap"><table><thead><tr>${head
-          .map((c) => `<th>${inline(c)}</th>`)
+          .map((c) => `<th>${inline(c, prefix)}</th>`)
           .join("")}</tr></thead><tbody>${rows
-          .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`)
+          .map((r) => `<tr>${r.map((c) => `<td>${inline(c, prefix)}</td>`).join("")}</tr>`)
           .join("")}</tbody></table></div>`
       );
       continue;
@@ -369,7 +371,7 @@ function renderMarkdown(src) {
           text += " " + lines[i].trim();
           i++;
         }
-        items.push(`<li>${inline(text)}</li>`);
+        items.push(`<li>${inline(text, prefix)}</li>`);
       }
       out.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
       continue;
@@ -379,7 +381,7 @@ function renderMarkdown(src) {
     const buf = [line];
     i++;
     while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) buf.push(lines[i++]);
-    out.push(`<p>${inline(buf.join("\n").replace(/\n/g, "<br>"))}</p>`);
+    out.push(`<p>${inline(buf.join("\n").replace(/\n/g, "<br>"), prefix)}</p>`);
   }
 
   return { html: out.join("\n"), toc };
@@ -445,7 +447,7 @@ function loadPosts() {
     const { data, body } = parseFrontmatter(read(path.join(DIR.posts, file)));
     if (!data.title) throw new Error(`${file} 缺少 title`);
     if (!data.date) throw new Error(`${file} 缺少 date`);
-    const md = renderMarkdown(body);
+    const md = renderMarkdown(body, "../");
     const words = data.words ? Number(data.words) : countWords(body);
     const tags = Array.isArray(data.tags) ? data.tags : [];
     const hasCode = /```\s*\w*\n[\s\S]*?```/.test(body);

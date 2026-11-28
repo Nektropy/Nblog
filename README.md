@@ -119,7 +119,18 @@ const a = 1;   // 代码块：第一段是语言，后面可跟文件名
 ```
 ```
 
-图片放进 `content/images/`，正文写 `![说明](../images/photo.jpg)`。
+### 图片
+
+放进 `content/images/`，正文里这样写，**不用管你在哪个页面**：
+
+```markdown
+![说明文字](images/photo.jpg)
+```
+
+构建时会自动补上前缀（文章在 `/posts/` 下，会变成 `../images/photo.jpg`），
+并把 `content/images/` 整个搬到 `site/images/`。写成 `../images/photo.jpg` 也能用。
+
+图片会撑满正文宽度，暗色下有一圈细边。想加图注，就在图片下面另起一行写 *斜体*。
 
 ### 预览和发布
 

@@ -125,29 +125,19 @@ const a = 1;   // 代码块：第一段是语言（ts/bash/sql/json），后面�
 
 ## 发布到 GitHub Pages
 
-**第一次**（只做一次）：在 GitHub 新建一个空仓库（不要勾选 README），然后：
+仓库已经接好了：`origin` 指向 <https://github.com/Nektropy/Nblog>，
+Pages 也已开启（源分支 `gh-pages`）。日常只需要一条命令：
 
 ```bash
-git init -b main
-git remote add origin https://github.com/你的用户名/仓库名.git
-node build.mjs deploy
+node build.mjs deploy      # 或者双击 deploy.cmd
 ```
 
-Windows 上也可以直接双击 `deploy.cmd`。
+约半分钟后，线上是这个地址：**<https://nektropy.github.io/Nblog/>**
 
 脚本会：构建 → 把 `site/` 拷到临时目录 → 建一个只含生成结果的分支 → 推到远端 →
-清理临时目录。主仓库的历史不会被发布产物污染。
+清理临时目录。主仓库的历史不会被发布产物污染（`site/` 已写进 `.gitignore`）。
 
-然后去仓库 **Settings → Pages**，Source 选「Deploy from a branch」，
-分支选 `gh-pages`，目录选 `/ (root)`，保存。等一到两分钟，地址是：
-
-```
-https://你的用户名.github.io/仓库名/
-```
-
-**以后每次更新**：`node build.mjs deploy` 或双击 `deploy.cmd`，约三十秒生效。
-
-常用参数：
+想连别的仓库或换分支：
 
 ```bash
 node build.mjs deploy --repo https://github.com/你/仓库.git   # 临时指定仓库
@@ -155,7 +145,15 @@ node build.mjs deploy --branch pages                        # 换分支名
 node build.mjs deploy --message "写了新文章"                  # 提交说明
 ```
 
-用的是你本机的 Git 凭据。第一次推送如果要求登录，密码那一栏填
+### 从头接一个新仓库（备查）
+
+1. 在 GitHub 新建空仓库（不要勾选 README）；
+2. `git remote add origin https://github.com/你的用户名/仓库名.git`
+3. `node build.mjs deploy`
+4. 仓库 **Settings → Pages**，Source 选「Deploy from a branch」，
+   分支 `gh-pages`，目录 `/ (root)`，保存。
+
+用的是你本机的 Git 凭据。如果要求登录，密码那一栏填
 [Personal Access Token](https://github.com/settings/tokens)（勾 `repo` 权限），不是账号密码。
 
 也可以用任何静态托管（Cloudflare Pages / Netlify / 对象存储）：发布目录选 `site/` 即可。

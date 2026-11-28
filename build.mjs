@@ -584,7 +584,7 @@ function build() {
     tpl("layout.html", {
       ...common,
       isAbout: true,
-      title: `${about.data.title || "关于"} · ${SITE.name} ${SITE.en}`,
+      title: `${about.data.pageTitle || "放映员"} · ${SITE.name} ${SITE.en}`,
       description: about.data.description || SITE.description,
       footerNote: SITE.footer.about,
       body: tpl("about.html", {

@@ -8,7 +8,6 @@
 ```bash
 node build.mjs                      # 生成 site/
 node build.mjs --watch --serve      # 边写边看：http://localhost:8000
-node build.mjs new "标题" 网址后缀    # 新建一篇文章
 node build.mjs deploy               # 一键发布到 GitHub Pages
 ```
 
@@ -18,8 +17,9 @@ node build.mjs deploy               # 一键发布到 GitHub Pages
 
 ```
 blogmaker/
-├── build.mjs        生成器 + 本地服务器 + 发布（零依赖，约 800 行）
-├── deploy.cmd       Windows 双击即可发布
+├── build.mjs        生成器 + 本地服务器 + 发布（零依赖）
+├── new-post.cmd     双击：新建一篇文章
+├── deploy.cmd       双击：发布到线上
 ├── content/         你写的东西
 │   ├── site.json      站点配置：名字、邮箱、首页文案、页脚、关于页侧栏
 │   ├── about.md       关于页
@@ -41,40 +41,62 @@ blogmaker/
 
 ## 写一篇文章
 
-```bash
-node build.mjs new "我用 Rust 写了一周" rust-week
+**双击 `new-post.cmd`**，会问你要两样东西：
+
+```
+标题：我用 Rust 写了一周
+网址（默认 post-20261128）：rust-week
 ```
 
-生成 `content/posts/rust-week.md`，**文件名就是网址**：`/posts/rust-week.html`。
-不想用命令也行：复制一个现成的 `.md`，改名，格式一样。
+然后生成 `content/posts/rust-week.md`。**文件名就是网址**：
+`https://nektropy.github.io/Nblog/posts/rust-week.html`
 
-开头的 `---` 之间是属性区：
+网址用英文、数字、短横线；中文也能跑，但链接会变成一串 `%E4%B8%AD`，不好看。
+
+不想用命令行也行：复制一个现成的 `.md` 改名，格式一样。
+
+### 文件长这样
 
 ```yaml
 ---
-title: 标题                  # 必填
-date: 2026-11-28            # 必填，决定排序和场次号
-lead: 标题下面那段导语
-summary: 首页列表和 RSS 里的摘要
-tags: [折腾, Rust]          # 第一个标签显示成「类型」
-env: macOS 15 / Node 22     # 首页票根上的「环境」，短一点
-hero: 我用 Rust | 写了一周    # 可选：首页海报标题，| 表示换行
-draft: true                 # 可选：加上就是草稿，不发布
-record:                     # 可选：文末「放映记录」
-  - 环境 | macOS 15 · Rust 1.83
-  - 参考 | [Rust 官网](https://www.rust-lang.org/)
+title: 我用 Rust 写了一周
+date: 2026-11-28
+tags: [折腾, Rust]
 ---
 ```
 
-**这些是自动算的，不用填**：字数（中文字符 + 英文词）、阅读时长（300 字/分钟，有代码再加一分钟）、
-场次号（`site.json` 的 `sceneBase` + 时间顺序，发新文章不会改动旧编号）、文末目录（自动取所有 `##`）。
+属性区只有三行（前两个必填）：
+
+| 字段 | 说明 |
+| --- | --- |
+| `title` | 标题，文章页大标题 |
+| `date` | `YYYY-MM-DD`，决定排序和场次号 |
+| `tags` | `[折腾, Rust]`，**第一个会显示成「类型」** |
+| `draft` | 可选，写 `true` 就不发布 |
+| `words` | 可选，手动指定字数 |
+
+**这些会自动生成，不用写**：
+
+| 自动的 | 怎么来的 |
+| --- | --- |
+| 摘要 | 正文第一段（首页列表 + RSS 都用它），超过 80 字自动截断 |
+| 场次号 | 按时间顺序，「第 1 场」是站里最早的一篇，新文章往上加 |
+| 字数 | 数中文字符 + 英文词 |
+| 本文目录 | 自动取所有 `##` 小标题 |
+| 上下篇 / 共几场 / 归档 / 标签索引 / RSS | 全站一起重算 |
+
+所以写文章时你只需要想**标题、日期、正文**。
 
 ### 正文写法
+
+普通 Markdown：
 
 ```markdown
 ## 小标题（会自动进目录）
 
-普通段落。**粗体**、*着重号*、`行内代码`、[链接](https://example.com)。
+第一段。首页摘要会用它，所以第一段别写废话。
+
+**粗体**、*着重号*（中文用字下小点，不是斜体）、`行内代码`、[链接](https://example.com)。
 
 - 无序列表
 1. 有序列表
@@ -85,11 +107,21 @@ record:                     # 可选：文末「放映记录」
 | 内容 | 内容 |
 
 ```ts indexer.ts
-const a = 1;   // 代码块：第一段是语言（ts/bash/sql/json），后面可跟文件名
+const a = 1;   // 代码块：第一段是语言，后面可跟文件名
 ```
 ```
 
-图片放进 `content/images/`，正文里写 `![说明](../images/photo.jpg)`。
+图片放进 `content/images/`，正文写 `![说明](../images/photo.jpg)`。
+
+### 预览和发布
+
+```bash
+node build.mjs --watch --serve     # 改完自动重建，http://localhost:8000
+node build.mjs deploy              # 或者双击 deploy.cmd，约 30 秒上线
+```
+
+发布前记得把源文件也提交（`git add -A && git commit -m "新文章" && git push`），
+不然仓库里没有这篇，下次换电脑就找不回来了。
 
 ## 改站点信息
 
@@ -100,9 +132,10 @@ const a = 1;   // 代码块：第一段是语言（ts/bash/sql/json），后面�
 | `name` / `en` | 站名（中文 / 英文） |
 | `title` / `description` | 首页的 `<title>` 和搜索摘要 |
 | `email` | 页脚「写信」的地址 |
-| `domain` | RSS 里的绝对地址，上线前换成你的域名 |
-| `cname` | 可选：自定义域名，发布时会生成 `CNAME` 文件 |
-| `sceneBase` | 场次号起点（现在最早的算第 24 场） |
+| `domain` | RSS 里的绝对地址 |
+| `cname` | 可选：自定义域名，发布时生成 `CNAME` |
+| `sceneBase` | 场次号偏移，现在是 0（第一篇就是第 1 场） |
+| `emptyTitle` / `emptyNote` | 一篇文章都没有时，首页显示什么 |
 | `heroSub` | 首页那段自我介绍，可以写 `<kbd>D</kbd>` 这类 HTML |
 | `now` / `nowAside` | 「现在在折腾」那一行 |
 | `footer` | 四个页面各自的页脚 |
@@ -126,13 +159,13 @@ const a = 1;   // 代码块：第一段是语言（ts/bash/sql/json），后面�
 ## 发布到 GitHub Pages
 
 仓库已经接好了：`origin` 指向 <https://github.com/Nektropy/Nblog>，
-Pages 也已开启（源分支 `gh-pages`）。日常只需要一条命令：
+Pages 也已开启（源分支 `gh-pages`）。日常只需：
 
 ```bash
 node build.mjs deploy      # 或者双击 deploy.cmd
 ```
 
-约半分钟后，线上是这个地址：**<https://nektropy.github.io/Nblog/>**
+约半分钟后生效：**<https://nektropy.github.io/Nblog/>**
 
 脚本会：构建 → 把 `site/` 拷到临时目录 → 建一个只含生成结果的分支 → 推到远端 →
 清理临时目录。主仓库的历史不会被发布产物污染（`site/` 已写进 `.gitignore`）。
@@ -145,14 +178,6 @@ node build.mjs deploy --branch pages                        # 换分支名
 node build.mjs deploy --message "写了新文章"                  # 提交说明
 ```
 
-### 从头接一个新仓库（备查）
-
-1. 在 GitHub 新建空仓库（不要勾选 README）；
-2. `git remote add origin https://github.com/你的用户名/仓库名.git`
-3. `node build.mjs deploy`
-4. 仓库 **Settings → Pages**，Source 选「Deploy from a branch」，
-   分支 `gh-pages`，目录 `/ (root)`，保存。
-
 用的是你本机的 Git 凭据。如果要求登录，密码那一栏填
 [Personal Access Token](https://github.com/settings/tokens)（勾 `repo` 权限），不是账号密码。
 
@@ -160,7 +185,7 @@ node build.mjs deploy --message "写了新文章"                  # 提交说�
 
 ## 小提示
 
-- **字数时长**是按正文实算的，觉得不准可以在属性区手动写 `words: 1800`、`minutes: 8`。
-- **草稿**（`draft: true`）不会被构建，也不会影响场次编号。
+- **一篇文章都没有也能构建**：首页会显示「第一场还在写」，不会报错。
+- **草稿**（`draft: true`）不会被构建，也不会占场次号。
 - 用记事本改文件带上了 BOM 也能读，不会报错。
 - 想清空重来：删掉 `site/`，再运行 `node build.mjs`。

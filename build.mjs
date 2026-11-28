@@ -415,6 +415,23 @@ function countWords(body) {
   return cjk + latin;
 }
 
+/** 摘要不手写：取正文第一段，去掉标记，截到 80 字左右 */
+function makeExcerpt(body) {
+  const plain = body
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/^#{1,6}\s+.*$/gm, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*`>|]/g, "")
+    .replace(/^[ \t]*[-*+][ \t]+/gm, "")
+    .trim();
+  const para = plain.split(/\n\s*\n/).find((p) => p.trim().length > 0) || "";
+  const flat = para.replace(/\s+/g, " ").trim();
+  if (flat.length <= 80) return flat;
+  const cut = flat.slice(0, 80);
+  return cut.replace(/[，。、；：,.\s]+$/, "") + "…";
+}
+
 /* ============================================================
    5. 读取内容
    ============================================================ */
@@ -430,35 +447,21 @@ function loadPosts() {
     if (!data.date) throw new Error(`${file} 缺少 date`);
     const md = renderMarkdown(body);
     const words = data.words ? Number(data.words) : countWords(body);
-    const codeLines = (body.match(/```[\s\S]*?```/g) || []).reduce((n, b) => n + b.split("\n").length - 2, 0);
-    const base = Math.max(1, Math.round(words / 300));
-    const minutes = data.minutes ? Number(data.minutes) : base + (codeLines ? 1 : 0);
     const tags = Array.isArray(data.tags) ? data.tags : [];
-    const record = (Array.isArray(data.record) ? data.record : [])
-      .map((row) => {
-        const [label, ...rest] = row.split("|");
-        return { label: label.trim(), value: inline(rest.join("|").trim()) };
-      })
-      .filter((r) => r.label);
     const hasCode = /```\s*\w*\n[\s\S]*?```/.test(body);
     return {
       slug,
       file,
       title: data.title,
       date: data.date,
-      lead: data.lead || "",
-      summary: data.summary || "",
       tags,
       kind: tags[0] || "随笔",
-      env: data.env || "",
-      hero: data.hero || "",
       draft: data.draft === true,
       words,
-      minutes,
+      excerpt: makeExcerpt(body),
       coded: hasCode,
       toc: md.toc,
       body: md.html,
-      record,
       url: `posts/${slug}.html`,
     };
   });
@@ -488,8 +491,8 @@ function build() {
   templateCache.clear();
   const all = loadPosts();
   const posts = all.filter((p) => !p.draft);
-  if (!posts.length) throw new Error("content/posts 里还没有文章");
-  const newest = posts[0];
+  const newest = posts[0] || null;
+  const hasPosts = posts.length > 0;
 
   const common = {
     site: SITE,
@@ -514,12 +517,15 @@ function build() {
         newest,
         posts,
         count: posts.length,
-        heroTitle: (newest.hero || newest.title).split("|").map((s) => s.trim()).join("<br>"),
+        hasPosts,
+        heroTitle: (newest ? newest.title : SITE.emptyTitle || "第一场还在写")
+          .replace(/\s*\|\s*/g, "<br>"),
       }),
     })
   );
 
   // ---- 文章 ----
+  fs.rmSync(path.join(DIR.out, "posts"), { recursive: true, force: true });
   posts.forEach((post, i) => {
     const newer = posts[i - 1];
     const older = posts[i + 1];
@@ -529,14 +535,13 @@ function build() {
         ...common,
         prefix: "../",
         title: `${post.title} · ${SITE.name} ${SITE.en}`,
-        description: post.summary || SITE.description,
+        description: post.excerpt || SITE.description,
         footerNote: SITE.footer.post,
         body: tpl("post.html", {
           site: SITE,
           post,
           hasNewer: Boolean(newer),
           hasToc: post.toc.length > 0,
-          hasRecord: post.record.length > 0,
           newer,
           older,
           count: posts.length,
@@ -569,6 +574,8 @@ function build() {
       body: tpl("archive.html", {
         site: SITE,
         note: SITE.archiveNote || "",
+        hasPosts,
+        emptyNote: SITE.emptyNote || "",
         years,
         total: posts.length,
         tags: [...tagCount.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
@@ -610,7 +617,7 @@ function build() {
         url: `${SITE.domain.replace(/\/$/, "")}/${p.url}`,
         date: p.rfc822,
         kind: p.kind,
-        summary: p.summary,
+        summary: p.excerpt,
       })),
       buildDate: new Date().toUTCString(),
     })
@@ -640,7 +647,9 @@ function build() {
 
   const kb = (fs.statSync(path.join(DIR.out, "index.html")).size / 1024).toFixed(1);
   console.log(
-    `✓ 构建完成：${posts.length} 篇 → site/（首页 ${kb}KB，最新一篇「${newest.title}」，第 ${newest.scene} 场）`
+    hasPosts
+      ? `✓ 构建完成：${posts.length} 篇 → site/（首页 ${kb}KB，最新一篇「${newest.title}」，第 ${newest.scene} 场）`
+      : `✓ 构建完成：空站 → site/（首页 ${kb}KB，还没有文章，等你写第一篇）`
   );
 }
 
@@ -649,10 +658,6 @@ function build() {
    ============================================================ */
 
 function newPost(title, slugArg) {
-  if (!title) {
-    console.error('用法：node build.mjs new "文章标题" [文件名，英文]');
-    process.exit(1);
-  }
   const today = new Date();
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
     today.getDate()
@@ -660,39 +665,94 @@ function newPost(title, slugArg) {
   const slug = (slugArg || "").trim() || `post-${iso.replace(/-/g, "")}`;
   const file = path.join(DIR.posts, `${slug}.md`);
   if (fs.existsSync(file)) {
-    console.error(`已经存在：content/posts/${slug}.md`);
+    console.error(`\n已经存在：content/posts/${slug}.md\n换个网址，或者先去改那一篇。`);
     process.exit(1);
   }
   const tplText = `---
 title: ${title}
 date: ${iso}
-lead: 一句话说明这篇文章想讲什么（会显示在标题下面）。
-summary: 一句话摘要，出现在首页列表和 RSS 里。
-tags: [标签]
-env: 环境（可留空）
-record:
-  - 环境 | 
-  - 参考 | 
+tags: [随笔]
 ---
 
-正文从这里开始。支持 Markdown：**粗体**、*着重*、\`行内代码\`、[链接](https://example.com)。
+第一段。首页列表和 RSS 会用这一段当摘要，所以第一段尽量把话说明白。
 
 ## 第一个小标题
 
-列表、引用、表格、代码块都能用：
+支持 **粗体**、*着重号*、\`行内代码\`、[链接](https://example.com)。
 
-\`\`\`ts
-const hello = "world";
+- 列表
+- 列表
+
+\`\`\`
+代码块：三个反引号开头，后面可以写语言（ts / bash / sql / json）
 \`\`\`
 
 ## 第二个小标题
 
-写完运行 \`node build.mjs\`，然后打开 site/posts/${slug}.html 看效果。
+写完运行 \`node build.mjs\`，本地预览用 \`node build.mjs --watch --serve\`。
 `;
   write(file, tplText);
-  console.log(`✓ 新建：content/posts/${slug}.md`);
-  console.log(`  网址会是：/posts/${slug}.html`);
-  console.log("  写完运行：node build.mjs");
+  console.log(`\n✓ 已建好：content/posts/${slug}.md`);
+  console.log(`  线上地址：/posts/${slug}.html`);
+  console.log(`\n下一步：
+  1. 打开这个文件，把标题下面的正文写成你自己的
+  2. 看效果：node build.mjs --watch --serve  →  http://localhost:8000
+  3. 发布：node build.mjs deploy（或双击 deploy.cmd）`);
+}
+
+/* 交互式：直接 node build.mjs new 或双击 new-post.cmd 时走这里 */
+async function newPostInteractive() {
+  const readline = await import("node:readline");
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: Boolean(process.stdin.isTTY),
+  });
+
+  // 先把「行」的监听挂上，再提问。否则粘贴/管道输入会在提问前丢失。
+  const buffered = [];
+  let waiting = null;
+  let closed = false;
+  rl.on("line", (line) => {
+    if (waiting) {
+      const done = waiting;
+      waiting = null;
+      done(line);
+    } else buffered.push(line);
+  });
+  rl.on("close", () => {
+    closed = true;
+    if (waiting) {
+      const done = waiting;
+      waiting = null;
+      done(null);
+    }
+  });
+
+  const ask = (question) =>
+    new Promise((resolve) => {
+      rl.output.write(question);
+      if (buffered.length) return resolve(buffered.shift());
+      if (closed) return resolve(null);
+      waiting = (line) => resolve(line === null ? null : line.trim());
+    });
+
+  console.log("\n新建一篇文章（直接回车用默认值，Ctrl+C 放弃）\n");
+  const title = await ask("标题：");
+  if (!title) {
+    console.log("没写标题，算了。");
+    rl.close();
+    return;
+  }
+
+  const today = new Date();
+  const guess = `post-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(
+    today.getDate()
+  ).padStart(2, "0")}`;
+  console.log("\n网址只影响链接，用英文、数字、短横线。");
+  const slug = (await ask(`网址（默认 ${guess}）：`)) || guess;
+  rl.close();
+  newPost(title, slug);
 }
 
 /* ============================================================
@@ -814,14 +874,14 @@ function deploy(argv) {
 const args = process.argv.slice(2);
 const cmd = args[0];
 
-if (cmd === "new") newPost(args[1], args[2]);
+if (cmd === "new") args[1] ? newPost(args[1], args[2]) : await newPostInteractive();
 else if (cmd === "deploy") deploy(args.slice(1));
 else if (cmd === "help" || cmd === "--help" || cmd === "-h") {
   console.log(`用法：
   node build.mjs                 构建到 site/
   node build.mjs --watch         改文件自动重建
   node build.mjs --serve         本地预览（可和 --watch 一起用）
-  node build.mjs new "标题" 网址  新建一篇文章
+  node build.mjs new ["标题" 网址]  新建一篇文章（不带参数会问你要）
   node build.mjs deploy          一键发布到 GitHub Pages
                                  --repo <地址>  --branch <分支>  --message <说明>`);
 } else {

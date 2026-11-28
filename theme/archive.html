@@ -4,6 +4,7 @@
     <p>{{{site.archiveLead}}}</p>
   </div>
 
+{{#if hasPosts}}
   <div class="tag-index" aria-label="标签">
 {{#each tags}}
     <a class="tag" href="#">{{name}} {{count}}</a>
@@ -17,7 +18,7 @@
     <a class="arc" href="{{url}}">
       <time datetime="{{date}}">{{short}}</time>
       <span class="t">{{title}}</span>
-      <span class="m">{{words}} 字 · {{minutes}} 分钟 · {{kind}}</span>
+      <span class="m">{{words}} 字 · {{kind}}</span>
     </a>
 {{/each}}
   </section>
@@ -26,5 +27,8 @@
 {{#if note}}
   <p class="archive-note">{{note}}</p>
 {{/if}}
+{{/if}}
+{{#unless hasPosts}}
+  <p class="empty-note">{{emptyNote}}</p>
+{{/unless}}
 </main>
-

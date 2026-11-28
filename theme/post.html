@@ -5,11 +5,9 @@
     <div class="article-head">
       <p class="kicker">{{post.sceneLabel}}</p>
       <h1>{{post.title}}</h1>
-      <p class="standfirst">{{{post.lead}}}</p>
       <div class="meta-row">
         <time datetime="{{post.date}}">{{post.dot}}</time>
         <span>{{post.words}} 字</span>
-        <span>约 {{post.minutes}} 分钟</span>
         <span class="tag">{{post.tagLine}}</span>
         <span>{{post.codeLabel}}</span>
       </div>
@@ -29,17 +27,6 @@
     <div class="prose">
 {{{post.body}}}
     </div>
-
-{{#if hasRecord}}
-    <section class="record" aria-labelledby="record-title">
-      <h2 id="record-title">放映记录</h2>
-      <dl>
-{{#each post.record}}
-        <dt>{{label}}</dt><dd>{{{value}}}</dd>
-{{/each}}
-      </dl>
-    </section>
-{{/if}}
 
     <nav class="pager" aria-label="文章导航">
 {{#if hasNewer}}

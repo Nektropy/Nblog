@@ -1,0 +1,52 @@
+<main>
+  <section class="poster" aria-labelledby="now-showing">
+    <div class="poster-in">
+      <div>
+        <p class="kicker">
+          <span class="only-dark">今 晚 放 映</span>
+          <span class="only-light">今 日 场 · MATINEE</span>
+        </p>
+        <h1 id="now-showing">{{{heroTitle}}}</h1>
+        <p class="sub">{{{site.heroSub}}}</p>
+        <a class="cta" href="{{newest.url}}">开始放映</a>
+      </div>
+
+      <aside class="stub" aria-label="本期信息">
+        <div class="stub-top"><span>{{site.name}} · {{site.en}}</span><span>ADMIT ONE</span></div>
+        <p class="stub-title">{{newest.sceneLabel}}</p>
+        <dl>
+          <dt>日期</dt><dd>{{newest.dot}}</dd>
+          <dt>篇幅</dt><dd>{{newest.words}} 字</dd>
+          <dt>时长</dt><dd>{{newest.minutes}} 分钟</dd>
+          <dt>环境</dt><dd>{{newest.env}}</dd>
+          <dt>类型</dt><dd>{{newest.kind}}</dd>
+        </dl>
+        <p class="stub-no"><span>NO. {{newest.no}}</span><span>一人一票</span></p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p class="status-strip">
+      <b>现在在折腾</b> {{site.now}}
+      <span class="aside">{{site.nowAside}}</span>
+    </p>
+
+    <section class="bill" aria-labelledby="bill-title">
+      <div class="bill-head">
+        <h2 id="bill-title">片库</h2>
+        <span>按放映时间倒序 / 共 {{count}} 场</span>
+      </div>
+{{#each posts}}
+      <a class="act" href="{{url}}">
+        <time datetime="{{date}}">{{short}}</time>
+        <div>
+          <h3>{{title}}</h3>
+          <p>{{summary}}</p>
+        </div>
+        <span class="act-meta">{{words}} 字 · {{minutes}} 分钟<span class="tag">{{tagLine}}{{#if coded}} <span class="code-mark" title="含代码"><span class="sr-only">含代码</span>&lt;/&gt;</span>{{/if}}</span></span>
+      </a>
+{{/each}}
+    </section>
+  </div>
+</main>

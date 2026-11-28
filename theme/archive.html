@@ -1,0 +1,30 @@
+<main class="wrap">
+  <div class="page-head">
+    <h1>归档</h1>
+    <p>{{{site.archiveLead}}}</p>
+  </div>
+
+  <div class="tag-index" aria-label="标签">
+{{#each tags}}
+    <a class="tag" href="#">{{name}} {{count}}</a>
+{{/each}}
+  </div>
+
+{{#each years}}
+  <section class="year-block">
+    <h2>{{year}} <span>{{count}} 场</span></h2>
+{{#each posts}}
+    <a class="arc" href="{{url}}">
+      <time datetime="{{date}}">{{short}}</time>
+      <span class="t">{{title}}</span>
+      <span class="m">{{words}} 字 · {{minutes}} 分钟 · {{kind}}</span>
+    </a>
+{{/each}}
+  </section>
+{{/each}}
+
+{{#if note}}
+  <p class="archive-note">{{note}}</p>
+{{/if}}
+</main>
+

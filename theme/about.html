@@ -1,0 +1,19 @@
+<main class="wrap">
+  <div class="page-head">
+    <h1>{{title}}</h1>
+    <p>{{{lead}}}</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="prose">
+{{{body}}}
+    </div>
+
+    <aside class="side">
+{{#each side}}
+      <h2>{{h}}</h2>
+      <p>{{{lines}}}</p>
+{{/each}}
+    </aside>
+  </div>
+</main>

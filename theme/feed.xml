@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{site.name}} {{site.en}} · {{site.feedTitle}}</title>
+    <link>{{site.domain}}/</link>
+    <description>{{site.description}}</description>
+    <language>zh-CN</language>
+    <managingEditor>{{site.email}} ({{site.name}})</managingEditor>
+    <webMaster>{{site.email}} ({{site.name}})</webMaster>
+    <lastBuildDate>{{buildDate}}</lastBuildDate>
+    <atom:link href="{{site.domain}}/feed.xml" rel="self" type="application/rss+xml"/>
+{{#each items}}
+    <item>
+      <title>{{title}}</title>
+      <link>{{url}}</link>
+      <guid isPermaLink="true">{{url}}</guid>
+      <pubDate>{{date}}</pubDate>
+      <category>{{kind}}</category>
+      <description><![CDATA[<p>{{summary}}</p>]]></description>
+    </item>
+{{/each}}
+  </channel>
+</rss>

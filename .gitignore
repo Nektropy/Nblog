@@ -1,0 +1,8 @@
+# 生成结果，不要提交
+site/
+.deploy/
+
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

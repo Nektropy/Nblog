@@ -1,0 +1,9 @@
+# 统一换行，避免 Windows 上反复出现改动提示
+* text=auto
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary

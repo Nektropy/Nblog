@@ -121,17 +121,41 @@ const a = 1;   // 代码块：第一段是语言，后面可跟文件名
 
 ### 图片
 
-放进 `content/images/`，正文里这样写，**不用管你在哪个页面**：
+放进 `content/images/`（可以建子目录），正文里这样写，**不用管你在哪个页面**：
 
 ```markdown
 ![说明文字](images/photo.jpg)
 ```
 
-构建时会自动补上前缀（文章在 `/posts/` 下，会变成 `../images/photo.jpg`），
-并把 `content/images/` 整个搬到 `site/images/`。写成 `../images/photo.jpg` 也能用。
+构建时会自动：
+
+1. **压缩**：最长边压到 1600px，JPEG/WebP 质量 82，PNG 无损优化，去掉 EXIF 等信息；
+2. **补路径前缀**：文章在 `/posts/` 下，自动变成 `../images/photo.jpg`；
+3. **搬到** `site/images/`，跟着一起发布。
+
+小于 40KB 的图、SVG、GIF 会原样复制（不折腾已经够小的文件，也不破坏动图）。
+
+压缩只用你已经装了的工具，不引入 npm 包，优先级：
+**Pillow（python） → ImageMagick（magick） → ffmpeg → 都没有就原样复制**（构建时会提示）。
+
+**原图不会被改动**。压缩结果存在 `.cache/images/`，只有图片变了才重新压，
+所以第二次构建几乎是瞬间完成。想强制重压就删掉 `.cache/`。
+
+构建结束会告诉你省了多少：
+
+```
+✓ 构建完成：2 篇 → site/（首页 5.3KB…）
+  图片：压缩 1 张，1.3MB → 422KB（省 68%）
+```
+
+想改尺寸或质量，在 `content/site.json` 里加两行：
+
+```json
+"imageMaxWidth": 1600,
+"imageQuality": 82
+```
 
 图片会撑满正文宽度，暗色下有一圈细边。想加图注，就在图片下面另起一行写 *斜体*。
-
 ### 预览和发布
 
 ```bash
@@ -207,4 +231,4 @@ node build.mjs deploy --message "写了新文章"                  # 提交说�
 - **一篇文章都没有也能构建**：首页会显示「第一场还在写」，不会报错。
 - **草稿**（`draft: true`）不会被构建，也不会占场次号。
 - 用记事本改文件带上了 BOM 也能读，不会报错。
-- 想清空重来：删掉 `site/`，再运行 `node build.mjs`。
+- 想清空重来：删掉 `site/` 和 `.cache/`，再运行 `node build.mjs`。`site/` 是产物，`.cache/` 只是图片压缩缓存，删了会重新压一遍。

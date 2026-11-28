@@ -2,6 +2,9 @@
 site/
 .deploy/
 
+# 图片压缩缓存
+.cache/
+
 node_modules/
 *.log
 .DS_Store

@@ -3,7 +3,7 @@
  * 熵 / Nektropy 的静态博客生成器
  * 零依赖，只用到 Node 自带的 fs / path / http / child_process。
  *
- *   node build.mjs                  构建到 site/
+ *   node build.mjs                  构建到 site/（--skip-images 跳过图片压缩）
  *   node build.mjs --watch          改文件自动重建
  *   node build.mjs --serve          构建后起本地服务器（配合 --watch）
  *   node build.mjs new "标题"        新建一篇文章（网址自动用标题）
@@ -486,6 +486,193 @@ function loadPosts() {
 }
 
 /* ============================================================
+   5.5 图片：压缩 + 缓存
+   ------------------------------------------------------------
+   原图永远不动，压缩结果进 .cache/images/，再复制到 site/images/。
+   有 Pillow 的 python / ImageMagick / ffmpeg 就用，都没有就原样复制。
+   ============================================================ */
+
+const SKIP_IMAGES = process.argv.includes("--skip-images");
+
+const IMG = {
+  maxWidth: Number(SITE.imageMaxWidth) || 1600,
+  quality: Number(SITE.imageQuality) || 82,
+  minBytes: 40 * 1024,
+};
+
+const IMG_CACHE_DIR = path.join(ROOT, ".cache", "images");
+const IMG_CACHE_INDEX = path.join(ROOT, ".cache", "images.json");
+
+const PY_RESIZE = `
+import sys
+from PIL import Image
+src, dst, maxw, quality = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+im = Image.open(src)
+if maxw and im.width > maxw:
+    im = im.resize((maxw, max(1, round(im.height * maxw / im.width))), Image.LANCZOS)
+low = dst.lower()
+if im.mode in ("RGBA", "LA", "P") and low.endswith((".jpg", ".jpeg")):
+    im = im.convert("RGB")
+if low.endswith((".jpg", ".jpeg")):
+    im.save(dst, "JPEG", quality=quality, optimize=True, progressive=True, subsampling=2)
+elif low.endswith(".webp"):
+    im.save(dst, "WEBP", quality=quality, method=6)
+elif low.endswith(".png"):
+    im.save(dst, "PNG", optimize=True, compress_level=9)
+else:
+    im.save(dst)
+`;
+
+let imageToolCache;
+function detectImageTool() {
+  if (imageToolCache !== undefined) return imageToolCache;
+  const ok = (cmd, args) => {
+    try {
+      execFileSync(cmd, args, { stdio: "ignore", timeout: 8000 });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (ok("python", ["-c", "import PIL"])) imageToolCache = { kind: "python", cmd: "python" };
+  else if (ok("python3", ["-c", "import PIL"])) imageToolCache = { kind: "python", cmd: "python3" };
+  else if (ok("magick", ["-version"])) imageToolCache = { kind: "magick", cmd: "magick" };
+  else if (ok("ffmpeg", ["-version"])) imageToolCache = { kind: "ffmpeg", cmd: "ffmpeg" };
+  else imageToolCache = null;
+  return imageToolCache;
+}
+
+function runTool(tool, src, dest) {
+  const opts = { stdio: "ignore", timeout: 90000 };
+  if (tool.kind === "python") {
+    execFileSync(tool.cmd, ["-c", PY_RESIZE, src, dest, String(IMG.maxWidth), String(IMG.quality)], opts);
+  } else if (tool.kind === "magick") {
+    execFileSync(
+      tool.cmd,
+      [src, "-auto-orient", "-resize", `${IMG.maxWidth}x${IMG.maxWidth}>`, "-strip", "-quality", String(IMG.quality), dest],
+      opts
+    );
+  } else {
+    execFileSync(
+      tool.cmd,
+      ["-y", "-loglevel", "error", "-i", src, "-vf", `scale='min(${IMG.maxWidth},iw)':-2`, "-q:v", "3", dest],
+      opts
+    );
+  }
+}
+
+function loadImgIndex() {
+  try {
+    return JSON.parse(read(IMG_CACHE_INDEX));
+  } catch {
+    return {};
+  }
+}
+
+/** content/images/ → site/images/，返回一行统计文字 */
+function copyImages() {
+  const srcDir = path.join(DIR.content, "images");
+  const outDir = path.join(DIR.out, "images");
+  fs.rmSync(outDir, { recursive: true, force: true });
+  if (!fs.existsSync(srcDir)) return "";
+
+  const tool = SKIP_IMAGES ? null : detectImageTool();
+  const index = loadImgIndex();
+  const nextIndex = {};
+  const stats = { compressed: 0, reused: 0, copied: 0, failed: 0, before: 0, after: 0 };
+
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(abs);
+        continue;
+      }
+      const rel = path.relative(srcDir, abs).split(path.sep).join("/");
+      const destAbs = path.join(outDir, rel);
+      fs.mkdirSync(path.dirname(destAbs), { recursive: true });
+
+      const stat = fs.statSync(abs);
+      const ext = path.extname(entry.name).toLowerCase();
+      const raster = /\.(jpe?g|png|webp)$/.test(ext);
+
+      // 矢量图、动图、小文件、没有可用工具：原样复制
+      if (!tool || !raster || stat.size < IMG.minBytes) {
+        fs.copyFileSync(abs, destAbs);
+        stats.copied += 1;
+        if (raster) {
+          stats.before += stat.size;
+          stats.after += stat.size;
+        }
+        continue;
+      }
+
+      const sig = [stat.mtimeMs, stat.size, tool.kind, IMG.maxWidth, IMG.quality].join("|");
+      const cachePath = path.join(IMG_CACHE_DIR, rel);
+      const cacheOk = index[rel] === sig && fs.existsSync(cachePath) && fs.statSync(cachePath).size > 0;
+
+      if (cacheOk) {
+        fs.copyFileSync(cachePath, destAbs);
+        nextIndex[rel] = sig;
+        stats.reused += 1;
+      } else {
+        try {
+          fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+          runTool(tool, abs, cachePath);
+          if (fs.statSync(cachePath).size >= stat.size) {
+            // 压完反而更大（多半是已经是优化过的图），留原图
+            fs.copyFileSync(abs, cachePath);
+          }
+          fs.copyFileSync(cachePath, destAbs);
+          nextIndex[rel] = sig;
+          stats.compressed += 1;
+        } catch {
+          fs.copyFileSync(abs, destAbs);
+          stats.failed += 1;
+          stats.before += stat.size;
+          stats.after += stat.size;
+          continue;
+        }
+      }
+      stats.before += stat.size;
+      stats.after += fs.statSync(destAbs).size;
+    }
+  };
+
+  walk(srcDir);
+  write(IMG_CACHE_INDEX, JSON.stringify(nextIndex, null, 0));
+
+  // 清掉已经不存在的源图对应的缓存
+  const prune = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        prune(abs);
+        continue;
+      }
+      const rel = path.relative(IMG_CACHE_DIR, abs).split(path.sep).join("/");
+      if (!(rel in nextIndex)) fs.rmSync(abs, { force: true });
+    }
+  };
+  prune(IMG_CACHE_DIR);
+
+  const size = (n) => (n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + "MB" : Math.round(n / 1024) + "KB");
+  const parts = [];
+  if (!tool && SKIP_IMAGES) parts.push("已跳过压缩（--skip-images），原样复制");
+  else if (!tool) parts.push("⚠ 没找到压缩工具（装 Pillow 的 python、ImageMagick 或 ffmpeg 都行），图片原样复制");
+  if (stats.compressed) parts.push(`压缩 ${stats.compressed} 张`);
+  if (stats.reused) parts.push(`复用 ${stats.reused} 张`);
+  if (stats.copied) parts.push(`原样 ${stats.copied} 张`);
+  if (stats.failed) parts.push(`${stats.failed} 张处理失败已用原图`);
+  if (stats.before && stats.after < stats.before) {
+    const saved = Math.round((1 - stats.after / stats.before) * 100);
+    parts.push(`${size(stats.before)} → ${size(stats.after)}（省 ${saved}%）`);
+  }
+  return parts.length ? "  图片：" + parts.join("，") : "";
+}
+
+/* ============================================================
    6. 生成页面
    ============================================================ */
 
@@ -642,11 +829,8 @@ function build() {
   };
   copyStatic(DIR.theme, assetOut);
 
-  // ---- 图片：content/images/ → site/images/ ----
-  const imgSrc = path.join(DIR.content, "images");
-  const imgOut = path.join(DIR.out, "images");
-  fs.rmSync(imgOut, { recursive: true, force: true });
-  if (fs.existsSync(imgSrc)) fs.cpSync(imgSrc, imgOut, { recursive: true });
+  // ---- 图片：content/images/ → site/images/（顺带压缩）----
+  const imgReport = copyImages();
 
   const kb = (fs.statSync(path.join(DIR.out, "index.html")).size / 1024).toFixed(1);
   console.log(
@@ -654,6 +838,7 @@ function build() {
       ? `✓ 构建完成：${posts.length} 篇 → site/（首页 ${kb}KB，最新一篇「${newest.title}」，第 ${newest.scene} 场）`
       : `✓ 构建完成：空站 → site/（首页 ${kb}KB，还没有文章，等你写第一篇）`
   );
+  if (imgReport) console.log(imgReport);
 }
 
 /* ============================================================

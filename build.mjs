@@ -6,7 +6,7 @@
  *   node build.mjs                  构建到 site/
  *   node build.mjs --watch          改文件自动重建
  *   node build.mjs --serve          构建后起本地服务器（配合 --watch）
- *   node build.mjs new "标题" [网址]  新建一篇文章
+ *   node build.mjs new "标题"        新建一篇文章（网址自动用标题）
  *   node build.mjs deploy           构建并发布到 GitHub Pages
  *       --repo https://github.com/你/仓库.git   指定仓库（不填就用 origin）
  *       --branch gh-pages                       目标分支
@@ -614,7 +614,8 @@ function build() {
       site: SITE,
       items: posts.map((p) => ({
         title: p.title,
-        url: `${SITE.domain.replace(/\/$/, "")}/${p.url}`,
+        // RSS 里的链接要转成百分号编码，不然有些阅读器会认不出中文地址
+        url: encodeURI(`${SITE.domain.replace(/\/$/, "")}/${p.url}`),
         date: p.rfc822,
         kind: p.kind,
         summary: p.excerpt,
@@ -657,15 +658,35 @@ function build() {
    7. 新建文章
    ============================================================ */
 
+/* 用标题当网址：只去掉文件名里不能用的字符，中文保留 */
+function slugify(title) {
+  const cleaned = String(title)
+    .normalize("NFKC") // 全角字母数字先转成半角（４００ → 400）
+    .replace(/[\\/:*?"<>|]/g, " ") // Windows 文件名不允许的字符
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[.。]/g, "") // 结尾的点在 Windows 上会被吃掉
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^[-_]+|[-_]+$/g, "")
+    .trim();
+  const cut = Array.from(cleaned).slice(0, 60).join("").replace(/[-_]+$/, "");
+  if (!cut) return "";
+  // Windows 的保留名
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cut)) return `${cut}1`;
+  return cut;
+}
+
 function newPost(title, slugArg) {
   const today = new Date();
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
     today.getDate()
   ).padStart(2, "0")}`;
-  const slug = (slugArg || "").trim() || `post-${iso.replace(/-/g, "")}`;
+  const slug = (slugArg || "").trim() || slugify(title) || `post-${iso.replace(/-/g, "")}`;
   const file = path.join(DIR.posts, `${slug}.md`);
   if (fs.existsSync(file)) {
-    console.error(`\n已经存在：content/posts/${slug}.md\n换个网址，或者先去改那一篇。`);
+    console.error(`\n已经有一篇叫这个名字的文章：content/posts/${slug}.md
+改个标题，或者先去改那一篇。
+如果想保留标题、只换网址：node build.mjs new "${title}" 另一个网址`);
     process.exit(1);
   }
   const tplText = `---
@@ -694,6 +715,9 @@ tags: [随笔]
   write(file, tplText);
   console.log(`\n✓ 已建好：content/posts/${slug}.md`);
   console.log(`  线上地址：/posts/${slug}.html`);
+  if (/[^\x00-\x7f]/.test(slug)) {
+    console.log("  （中文网址在浏览器地址栏里会显示成 %E7%94%A8… 这种编码，能正常打开）");
+  }
   console.log(`\n下一步：
   1. 打开这个文件，把标题下面的正文写成你自己的
   2. 看效果：node build.mjs --watch --serve  →  http://localhost:8000
@@ -737,22 +761,15 @@ async function newPostInteractive() {
       waiting = (line) => resolve(line === null ? null : line.trim());
     });
 
-  console.log("\n新建一篇文章（直接回车用默认值，Ctrl+C 放弃）\n");
+  console.log("\n新建一篇文章（Ctrl+C 放弃）\n");
   const title = await ask("标题：");
   if (!title) {
     console.log("没写标题，算了。");
     rl.close();
     return;
   }
-
-  const today = new Date();
-  const guess = `post-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(
-    today.getDate()
-  ).padStart(2, "0")}`;
-  console.log("\n网址只影响链接，用英文、数字、短横线。");
-  const slug = (await ask(`网址（默认 ${guess}）：`)) || guess;
   rl.close();
-  newPost(title, slug);
+  newPost(title);
 }
 
 /* ============================================================
@@ -881,7 +898,7 @@ else if (cmd === "help" || cmd === "--help" || cmd === "-h") {
   node build.mjs                 构建到 site/
   node build.mjs --watch         改文件自动重建
   node build.mjs --serve         本地预览（可和 --watch 一起用）
-  node build.mjs new ["标题" 网址]  新建一篇文章（不带参数会问你要）
+  node build.mjs new ["标题"]      新建一篇文章，网址就用标题
   node build.mjs deploy          一键发布到 GitHub Pages
                                  --repo <地址>  --branch <分支>  --message <说明>`);
 } else {

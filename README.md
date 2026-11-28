@@ -41,17 +41,25 @@ blogmaker/
 
 ## 写一篇文章
 
-**双击 `new-post.cmd`**，会问你要两样东西：
+**双击 `new-post.cmd`**，只问一件事：
 
 ```
 标题：我用 Rust 写了一周
-网址（默认 post-20261128）：rust-week
 ```
 
-然后生成 `content/posts/rust-week.md`。**文件名就是网址**：
-`https://nektropy.github.io/Nblog/posts/rust-week.html`
+然后生成 `content/posts/我用-Rust-写了一周.md`。**文件名就是网址**，标题直接变成链接：
 
-网址用英文、数字、短横线；中文也能跑，但链接会变成一串 `%E4%B8%AD`，不好看。
+```
+https://nektropy.github.io/Nblog/posts/我用-Rust-写了一周.html
+```
+
+浏览器地址栏里会显示成 `%E6%88%91%E7%94%A8…` 这种编码，但能正常打开，复制粘贴也没问题。
+
+想给某一篇换成英文网址（标题保持中文），第二个参数就行：
+
+```bash
+node build.mjs new "我用 Rust 写了一周" rust-week
+```
 
 不想用命令行也行：复制一个现成的 `.md` 改名，格式一样。
 

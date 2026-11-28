@@ -93,6 +93,38 @@
       apply(current() === "light" ? "dark" : "light", true);
     });
 
+    /* 右侧目录：高亮当前读到的小节 */
+    var railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-list a"));
+    if (railLinks.length && "IntersectionObserver" in window) {
+      var pairs = [];
+      railLinks.forEach(function (a) {
+        var el = document.querySelector(a.getAttribute("href"));
+        if (el) pairs.push({ el: el, link: a });
+      });
+      var setActive = function (link) {
+        railLinks.forEach(function (l) {
+          l.classList.toggle("is-active", l === link);
+        });
+      };
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            for (var i = 0; i < pairs.length; i++) {
+              if (pairs[i].el === entry.target) {
+                setActive(pairs[i].link);
+                break;
+              }
+            }
+          });
+        },
+        { rootMargin: "-88px 0px -68% 0px", threshold: 0 }
+      );
+      pairs.forEach(function (p) {
+        observer.observe(p.el);
+      });
+    }
+
     /* 系统主题变了，且用户还没手动选过：跟随 */
     var onSystem = function () {
       if (!stored()) apply(media.matches ? "light" : "dark", false);

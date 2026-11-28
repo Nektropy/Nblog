@@ -2,54 +2,70 @@
   <article class="article">
     <p class="crumb"><a href="../index.html">片库</a><span>/</span>{{post.year}}<span>/</span>{{post.monthCn}}</p>
 
-    <div class="article-head">
-      <p class="kicker">{{post.sceneLabel}}</p>
-      <h1>{{post.title}}</h1>
-      <div class="meta-row">
-        <time datetime="{{post.date}}">{{post.dot}}</time>
-        <span>{{post.words}} 字</span>
-        <span class="tag">{{post.tagLine}}</span>
-        <span>{{post.codeLabel}}</span>
-      </div>
-    </div>
+    <div class="article-body{{#if hasToc}} has-rail{{/if}}">
+      <div class="article-main">
+        <div class="article-head">
+          <p class="kicker">{{post.sceneLabel}}</p>
+          <h1>{{post.title}}</h1>
+          <div class="meta-row">
+            <time datetime="{{post.date}}">{{post.dot}}</time>
+            <span>{{post.words}} 字</span>
+            <span class="tag">{{post.tagLine}}</span>
+            <span>{{post.codeLabel}}</span>
+          </div>
+        </div>
 
 {{#if hasToc}}
-    <details class="toc">
-      <summary>本文目录</summary>
-      <ol>
+        <details class="toc">
+          <summary>本文目录</summary>
+          <ol>
 {{#each post.toc}}
-        <li><a href="#{{id}}">{{text}}</a></li>
+            <li><a href="#{{id}}">{{text}}</a></li>
 {{/each}}
-      </ol>
-    </details>
+          </ol>
+        </details>
 {{/if}}
 
-    <div class="prose">
+        <div class="prose">
 {{{post.body}}}
-    </div>
+        </div>
 
-    <nav class="pager" aria-label="文章导航">
+        <nav class="pager" aria-label="文章导航">
 {{#if hasNewer}}
-      <a href="{{newer.slug}}.html">
-        <span class="dir">更新的一篇</span>
-        <span class="t">{{newer.title}}</span>
-      </a>
+          <a href="{{newer.slug}}.html">
+            <span class="dir">更新的一篇</span>
+            <span class="t">{{newer.title}}</span>
+          </a>
 {{/if}}
 {{#unless hasNewer}}
-      <div></div>
+          <div></div>
 {{/unless}}
 {{#if older}}
-      <a class="next" href="{{older.slug}}.html">
-        <span class="dir">更早的一篇</span>
-        <span class="t">{{older.title}}</span>
-      </a>
+          <a class="next" href="{{older.slug}}.html">
+            <span class="dir">更早的一篇</span>
+            <span class="t">{{older.title}}</span>
+          </a>
 {{/if}}
 {{#unless older}}
-      <a class="next" href="../archive.html">
-        <span class="dir">到底了</span>
-        <span class="t">回片库看看全部 {{count}} 场</span>
-      </a>
+          <a class="next" href="../archive.html">
+            <span class="dir">到底了</span>
+            <span class="t">回片库看看全部 {{count}} 场</span>
+          </a>
 {{/unless}}
-    </nav>
+        </nav>
+      </div>
+
+{{#if hasToc}}
+      <aside class="article-rail" aria-label="本文目录">
+        <p class="rail-label">本文目录</p>
+        <ol class="rail-list">
+{{#each post.toc}}
+          <li><a href="#{{id}}">{{text}}</a></li>
+{{/each}}
+        </ol>
+        <p class="rail-foot">{{post.sceneLabel}} · {{post.words}} 字</p>
+      </aside>
+{{/if}}
+    </div>
   </article>
 </main>

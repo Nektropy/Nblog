@@ -224,6 +224,8 @@ function inline(text, prefix = "") {
     codes.push(c);
     return `\u0000${codes.length - 1}\u0000`;
   });
+  // <https://...> 这种自动链接，先转成普通链接再转义
+  s = s.replace(/<((?:https?:\/\/|mailto:)[^>\s]+)>/g, (_, url) => `[${url}](${url})`);
   s = esc(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => {
     if (/^(javascript|data|vbscript):/i.test(src)) return "";
@@ -311,6 +313,7 @@ function renderMarkdown(src, prefix = "") {
   const lines = src.replace(/\r\n/g, "\n").split("\n");
   const out = [];
   const toc = [];
+  let headingSeq = 0;
   let i = 0;
 
   const isBlockStart = (line) =>
@@ -353,7 +356,8 @@ function renderMarkdown(src, prefix = "") {
     const h = /^(#{1,6})\s+(.*)$/.exec(line);
     if (h) {
       const level = h[1].length;
-      const id = `s${toc.length + 1}`;
+      // 每个标题都要有唯一 id：h3 也参与编号，否则连续的 h3 会撞车
+      const id = `s${++headingSeq}`;
       if (level === 2) toc.push({ id, text: h[2].replace(/[*`]/g, "").trim() });
       out.push(`<h${level} id="${id}">${inline(h[2], prefix)}</h${level}>`);
       i++;

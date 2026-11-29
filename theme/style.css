@@ -391,6 +391,18 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .tok-t{color:var(--tok-t)}
 .tok-a{color:var(--tok-a)}
 
+/* ---------- 目录跳转：落点「翻页」 ---------- */
+.prose h2.is-landing,
+.prose h3.is-landing{
+  transform-origin:50% 0;
+  animation:land-flip .5s cubic-bezier(.22,.68,.3,1) both;
+}
+@keyframes land-flip{
+  0%  {transform:perspective(900px) rotateX(-7deg) translateY(14px);opacity:.35}
+  60% {opacity:1}
+  100%{transform:perspective(900px) rotateX(0deg) translateY(0);opacity:1}
+}
+
 /* ---------- 文章：宽屏两栏（正文 + 右侧跟随目录） ---------- */
 .article-body{display:block}
 .article-rail{display:none}

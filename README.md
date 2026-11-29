@@ -1,6 +1,6 @@
 # 熵 · Nektropy
 
-一个纯静态的个人博客。站长：熵（Nektropy）。
+一个纯静态的个人博客-Nblog。站长：熵（Nektropy）。
 
 写文章只需要改 `content/` 里的文件，然后运行一条命令。页面由 `build.mjs` 生成到 `site/`，
 所以 **`site/` 里的东西不要手改**（下次构建会被覆盖）。

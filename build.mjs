@@ -331,13 +331,16 @@ function renderMarkdown(src, prefix = "") {
 
     // 代码块
     // 代码块：```lang 或 ```lang 文件名
-    const fence = /^```([^\s`]*)\s*(.*)$/.exec(line);
+    // 也支持 4 个及以上反引号——这样能在代码块里演示代码块
+    const fence = /^(`{3,})([^\s`]*)\s*(.*)$/.exec(line);
     if (fence) {
-      const lang = fence[1] || "";
-      const label = (fence[2] || "").trim() || lang || "text";
+      const ticks = fence[1];
+      const closing = new RegExp("^`{" + ticks.length + ",}\\s*$");
+      const lang = fence[2] || "";
+      const label = (fence[3] || "").trim() || lang || "text";
       const buf = [];
       i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
+      while (i < lines.length && !closing.test(lines[i])) buf.push(lines[i++]);
       i++;
       out.push(
         `<div class="code"><div class="code-bar"><span class="lang">${esc(label)}</span>` +

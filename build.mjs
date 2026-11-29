@@ -233,14 +233,45 @@ function inline(text, prefix = "") {
   });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
     if (/^(javascript|data|vbscript):/i.test(href)) return label;
-    const ext = /^https?:/.test(href) ? ' rel="noopener"' : "";
-    return `<a href="${href}"${ext}>${label}</a>`;
+    // 站外链接新开一个标签页，站内链接照常跳转
+    const outside = /^(https?:)?\/\//i.test(href) || /^https?:/i.test(href);
+    const attrs = outside ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return `<a href="${href}"${attrs}>${label}</a>`;
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[Number(i)])}</code>`);
   return s;
 }
+
+/**
+ * 段落内的换行：默认只是折行，不当 <br>。
+ * 想真的换行，在行尾留两个空格（或一个反斜杠）。
+ * 中文之间不加空格，英文之间补一个。
+ */
+const CJK = /[\u4e00-\u9fff\u3000-\u303f\uff01-\uff60]/;
+function joinSoft(lines) {
+  let out = "";
+  let pendingBreak = false;
+  for (let i = 0; i < lines.length; i++) {
+    const hard = /(?: {2,}|\\)\s*$/.test(lines[i]);
+    const line = lines[i].replace(/(?: {2,}|\\)\s*$/, "");
+    if (i > 0) {
+      if (pendingBreak) out += "\u0001";
+      else {
+        const prev = out.slice(-1);
+        const next = line.charAt(0);
+        out += CJK.test(prev) && CJK.test(next) ? "" : " ";
+      }
+    }
+    out += line;
+    pendingBreak = hard;
+  }
+  return out;
+}
+
+/** 把 \u0001 标记换成真的换行标签（在 inline 之后调用，避免被转义） */
+const hardBreaks = (html) => html.replace(/\u0001/g, "<br>");
 
 function parseFrontmatter(src) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(src);
@@ -337,7 +368,10 @@ function renderMarkdown(src, prefix = "") {
     if (/^>\s?/.test(line)) {
       const buf = [];
       while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
-      const paras = buf.join("\n").split(/\n\s*\n/).map((p) => `<p>${inline(p.trim(), prefix)}</p>`);
+      const paras = buf
+        .join("\n")
+        .split(/\n\s*\n/)
+        .map((p) => `<p>${hardBreaks(inline(joinSoft(p.split("\n")), prefix))}</p>`);
       out.push(`<blockquote>${paras.join("")}</blockquote>`);
       continue;
     }
@@ -382,7 +416,7 @@ function renderMarkdown(src, prefix = "") {
     const buf = [line];
     i++;
     while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) buf.push(lines[i++]);
-    out.push(`<p>${inline(buf.join("\n").replace(/\n/g, "<br>"), prefix)}</p>`);
+    out.push(`<p>${hardBreaks(inline(joinSoft(buf), prefix))}</p>`);
   }
 
   return { html: out.join("\n"), toc };
@@ -435,8 +469,8 @@ function countWords(body) {
   return cjk + latin;
 }
 
-/** 摘要不手写：取正文第一段，去掉标记，截到 80 字左右 */
-function makeExcerpt(body) {
+/** 摘要不手写：取正文第一段，去掉标记，按字数截断 */
+function makeExcerpt(body, limit = 80) {
   const plain = body
     .replace(/```[\s\S]*?```/g, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -447,8 +481,8 @@ function makeExcerpt(body) {
     .trim();
   const para = plain.split(/\n\s*\n/).find((p) => p.trim().length > 0) || "";
   const flat = para.replace(/\s+/g, " ").trim();
-  if (flat.length <= 80) return flat;
-  const cut = flat.slice(0, 80);
+  if (flat.length <= limit) return flat;
+  const cut = flat.slice(0, limit);
   return cut.replace(/[，。、；：,.\s]+$/, "") + "…";
 }
 
@@ -481,6 +515,7 @@ function loadPosts() {
       draft: data.draft === true,
       words,
       excerpt: makeExcerpt(body),
+      preview: makeExcerpt(body, 150),
       coded: hasCode,
       toc: md.toc,
       body: md.html,
@@ -848,8 +883,11 @@ function build() {
       const dest = path.join(to, entry.name);
       if (entry.isDirectory()) copyStatic(src, dest);
       else if (!/\.(html|xml)$/i.test(entry.name)) {
-        fs.mkdirSync(path.dirname(dest), { recursive: true });
-        fs.copyFileSync(src, dest);
+        // 图标要放在站点根目录，其它静态文件进 assets/
+        const isIcon = /^(favicon\.(ico|svg)|apple-touch-icon\.png)$/i.test(entry.name);
+        const target = isIcon ? path.join(DIR.out, entry.name) : dest;
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.copyFileSync(src, target);
       }
     }
   };

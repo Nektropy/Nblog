@@ -7,7 +7,9 @@
           <span class="only-light">今 日 场 · MATINEE</span>
         </p>
         <h1 id="now-showing">{{{heroTitle}}}</h1>
-        <p class="sub">{{{site.heroSub}}}</p>
+{{#if hasPosts}}
+        <p class="sub">{{{newest.preview}}}</p>
+{{/if}}
 {{#if hasPosts}}
         <a class="cta" href="{{newest.url}}">开始放映</a>
 {{/if}}

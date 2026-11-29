@@ -43,7 +43,7 @@ node build.mjs new "我的第一篇" my-first-post
 
 ```yaml
 ---
-title: 这个博客怎么用
+title: Nblog使用指南
 date: 2026-11-29 11:00
 tags: [指南, 博客]
 ---

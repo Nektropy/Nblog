@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>放映员 · 熵 NEKTROPY</title>
+<meta name="description" content="熵（Nektropy）：高中生，喜欢在电脑和互联网上瞎折腾。这个站怎么来的、我在学什么、为什么相信 AI。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100F">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EFE7DA">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("mb-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&family=Noto+Serif+SC:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=0bc5b604">
+<script src="assets/theme.js?v=0bc5b604" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="index.html"><b>熵</b><em>NEKTROPY</em></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html">归档</a>
+      <a href="about.html" aria-current="page">放映员</a>
+    </nav>
+    <div class="lamp" role="group" aria-label="明暗模式">
+      <button type="button" data-set-theme="light" aria-pressed="false" title="日场：浅色（快捷键 D）">日场</button>
+      <button type="button" data-set-theme="dark" aria-pressed="true" title="夜场：深色（快捷键 D）">夜场</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>熵</h1>
+    <p>高中生，喜欢计算机科学，喜欢科幻小说。大多数时候在折腾，包括这个博客也是我用AI做的。</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="prose">
+<h2 id="s1">关于我</h2>
+<p>我是熵，英文名 Nektropy。高中在读。名字取自「熵」——一个衡量混乱程度的量。</p>
+<p>大部分时间花在电脑和互联网上。喜欢探索新鲜的事物，喜欢科学和技术，也喜欢科幻小说（尤其是三体）。</p>
+<p>我相信 AI 会改变世界，所以现在在补基础：数学，和计算机里那些绕不开的东西。这个站是给自己留的笔记本，也是给自己在互联网上划一块自留地。</p>
+<h2 id="s2">为什么相信 AI</h2>
+<p>我用它学习知识，创造游戏或者工具，比起搜索引擎高效很多，是我最信任的老师。</p>
+<p>「AI 会改变世界」这句话，我愿意说得更具体一点：人工智能已经在多个领域比如数学，编程，绘图能力远超人类。速度更高，质量更高，成本却更低。\总有一天AI会全面超越人类，替代人类的很多工作，甚至取代人类，AI会成为一个比人类高级得多的新物种。</p>
+<p>我们处在同一个世界，却像是处在割裂的几个世界。\2026年11月20日，AI解决黎曼猜想，比陶哲轩预言的要早上几十年。网上议论纷纷，然而线下无人讨论，有的甚至没听说。</p>
+<h2 id="s3">这个站怎么来的</h2>
+<p>它不是任何框架生成的，而是我用AI一个晚上做出来的，用github托管，纯静态页面。</p>
+<p>深色是「夜场」，浅色是「日场」。第一次来时它跟着你系统的明暗设置走；手动换过之后，就记住你的选择。也可以随时按 <code>D</code>切换。</p>
+<h2 id="s4">转载与找我</h2>
+<p>随便转，注明出处就行。感兴趣的可以联系我。</p>
+<p>邮件：<a href="mailto:psz0410@163.com">psz0410@163.com</a>。写得具体一点我都会回。</p>
+    </div>
+
+    <aside class="side">
+
+      <h2>正在学</h2>
+      <p><strong>初等数学</strong><br><strong>编程</strong><br><strong>AI</strong></p>
+
+      <h2>最近在读</h2>
+      <p><strong>《三体》</strong>刘慈欣</p>
+
+      <h2>手边的东西</h2>
+      <p><strong>DeepSeek Harness</strong> · 得意的助手<br><strong>Python</strong> · 学会的第一个编程语言</p>
+
+      <h2>联系</h2>
+      <p><strong>psz0410@163.com</strong><br>RSS：<a href="feed.xml">feed.xml</a></p>
+
+    </aside>
+  </div>
+</main>
+
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>这个站不需要你的邮箱，也不统计你看了什么。喜欢就订阅 RSS，那是唯一可靠的方式。</p>
+    <span class="sign"><a href="feed.xml">RSS</a> / <a href="mailto:psz0410@163.com">写信</a> / 散场请轻声</span>
+  </div>
+</footer>
+
+</body>
+</html>

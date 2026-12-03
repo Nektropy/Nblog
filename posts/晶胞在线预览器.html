@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晶胞在线预览器 · 熵 NEKTROPY</title>
+<meta name="description" content="自制的晶胞预览工具（由AI辅助制作），可帮助教师更直观地教学，便于学生理解。把抽象的晶胞知识可视化。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100F">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EFE7DA">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("mb-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&family=Noto+Serif+SC:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=0bc5b604">
+<script src="../assets/theme.js?v=0bc5b604" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="../index.html"><b>熵</b><em>NEKTROPY</em></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../archive.html">归档</a>
+      <a href="../about.html">放映员</a>
+    </nav>
+    <div class="lamp" role="group" aria-label="明暗模式">
+      <button type="button" data-set-theme="light" aria-pressed="false" title="日场：浅色（快捷键 D）">日场</button>
+      <button type="button" data-set-theme="dark" aria-pressed="true" title="夜场：深色（快捷键 D）">夜场</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="article">
+    <p class="crumb"><a href="../index.html">片库</a><span>/</span>2026<span>/</span>十一月</p>
+
+    <div class="article-body has-rail">
+      <div class="article-main">
+        <div class="article-head">
+          <p class="kicker">第 2 场</p>
+          <h1>晶胞在线预览器</h1>
+          <div class="meta-row">
+            <time datetime="2026-11-28 23:11">2026 · 11 · 28　23:11</time>
+            <span>225 字</span>
+            <span class="tag">工具 / 自制</span>
+            <span>没有代码</span>
+          </div>
+        </div>
+
+
+        <details class="toc">
+          <summary>本文目录</summary>
+          <ol>
+
+            <li><a href="#s1">什么是晶胞？</a></li>
+
+            <li><a href="#s2">看见晶胞</a></li>
+
+          </ol>
+        </details>
+
+
+        <div class="prose">
+<p>自制的晶胞预览工具（由AI辅助制作），可帮助教师更直观地教学，便于学生理解。把抽象的晶胞知识可视化。</p>
+<p>在线链接：<a href="https://nektropy.github.io/unit-cell" target="_blank" rel="noopener noreferrer">https://nektropy.github.io/unit-cell</a></p>
+<h2 id="s1">什么是晶胞？</h2>
+<p>晶胞（Unit Cell）是构成晶体的最基本的几何单元，也是组成各种晶体构造的最小体积单位。其形状、大小与空间格子的平行六面体单位相同，保留了整个晶格的所有特征。晶胞是完整反映晶体内部原子或离子在三维空间分布之化学-结构特征的平行六面体的最小单元，能够充分反映整个晶体结构特征的最小结构单元称为单位晶胞</p>
+<h2 id="s2">看见晶胞</h2>
+<p><img src="../images/20261128-1.png" alt="晶胞预览" loading="lazy"></p>
+<p>通过这个晶胞预览工具，看见晶胞，还附带物质识别，参数调节等功能。</p>
+        </div>
+
+        <nav class="pager" aria-label="文章导航">
+
+          <a href="nblog-guide.html">
+            <span class="dir">更新的一篇</span>
+            <span class="t">Nblog使用指南</span>
+          </a>
+
+
+
+          <a class="next" href="AI将再次解放劳动力.html">
+            <span class="dir">更早的一篇</span>
+            <span class="t">AI将再次解放劳动力</span>
+          </a>
+
+
+        </nav>
+      </div>
+
+
+      <aside class="article-rail" aria-label="本文目录">
+        <p class="rail-label">本文目录</p>
+        <ol class="rail-list">
+
+          <li><a href="#s1">什么是晶胞？</a></li>
+
+          <li><a href="#s2">看见晶胞</a></li>
+
+        </ol>
+        <p class="rail-foot">第 2 场 · 225 字</p>
+      </aside>
+
+    </div>
+  </article>
+</main>
+
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>放映员：熵。高中生，喜欢在电脑和互联网上瞎折腾。文中的东西都是我自己试出来的，别直接拿去用。</p>
+    <span class="sign"><a href="../feed.xml">RSS</a> / <a href="mailto:psz0410@163.com">写信</a> / 散场请轻声</span>
+  </div>
+</footer>
+
+</body>
+</html>

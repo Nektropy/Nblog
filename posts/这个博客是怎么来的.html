@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这个博客是怎么来的 · 熵 NEKTROPY</title>
+<meta name="description" content="十一月二十八号晚上开始，到十二月六号，断断续续做了两周。这篇把过程完整记一遍：决定了什么、改过什么、在哪儿卡住、最后悔的是什么。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100F">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EFE7DA">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("mb-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&family=Noto+Serif+SC:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=3a4a5446">
+<script src="../assets/theme.js?v=3a4a5446" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="../index.html"><b>熵</b><em>NEKTROPY</em></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../archive.html">归档</a>
+      <a href="../about.html">放映员</a>
+    </nav>
+    <div class="lamp" role="group" aria-label="明暗模式">
+      <button type="button" data-set-theme="light" aria-pressed="false" title="日场：浅色（快捷键 D）">日场</button>
+      <button type="button" data-set-theme="dark" aria-pressed="true" title="夜场：深色（快捷键 D）">夜场</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="article">
+    <p class="crumb"><a href="../index.html">片库</a><span>/</span>2026<span>/</span>十二月</p>
+
+    <div class="article-body has-rail">
+      <div class="article-main">
+        <div class="article-head">
+          <p class="kicker">第 4 场</p>
+          <h1>这个博客是怎么来的</h1>
+          <div class="meta-row">
+            <time datetime="2026-12-06 14:55">2026 · 12 · 06　14:55</time>
+            <span>1836 字</span>
+            <span class="tag">复盘 / 博客</span>
+            <span>含代码</span>
+          </div>
+        </div>
+
+
+        <details class="toc">
+          <summary>本文目录</summary>
+          <ol>
+
+            <li><a href="#s1">先做四个主题让它挑</a></li>
+
+            <li><a href="#s2">选中之后，还得改造</a></li>
+
+            <li><a href="#s3">从手写页面到生成器</a></li>
+
+            <li><a href="#s4">发布</a></li>
+
+            <li><a href="#s5">写一篇文章是什么体验</a></li>
+
+            <li><a href="#s6">花时间最多的六个坑</a></li>
+
+            <li><a href="#s7">关于「用 AI 做站」</a></li>
+
+            <li><a href="#s8">现在这个站</a></li>
+
+            <li><a href="#s9">如果重来一次</a></li>
+
+          </ol>
+        </details>
+
+
+        <div class="prose">
+<p>十一月二十八号晚上开始，到十二月六号，断断续续做了两周。这篇把过程完整记一遍：决定了什么、改过什么、在哪儿卡住、最后悔的是什么。</p>
+<h2 id="s1">先做四个主题让它挑</h2>
+<p>我给 AI 的第一句话大概是：做一个 blog，纯静态网站，先准备几个主题供我选择。</p>
+<p>它没有直接甩一个模板出来，而是先假设了一个具体身份：「毛边，一个产品设计师的笔记本」，然后用同一份内容做了四套完全不同的东西——</p>
+<div class="table-wrap"><table><thead><tr><th>方案</th><th>材料</th><th>性格</th></tr></thead><tbody><tr><td>墨与纸</td><td>宣纸、竖排、朱印</td><td>安静、文学</td></tr><tr><td>方格笔记</td><td>方格纸、页边批注</td><td>克制、可检索</td></tr><tr><td>丝网印小志</td><td>双色油墨、撕纸</td><td>响亮、手作</td></tr><tr><td>午夜场</td><td>深色幕布、米色票根</td><td>沉浸、像放映</td></tr></tbody></table></div>
+<p>四套都是能打开的完整页面，不是效果图。它自己用无头浏览器截图检查，修了网格布局塌掉、标签压在标题上这类问题。</p>
+<p>我选了第四个。它自己更想让我选「墨与纸」。</p>
+<h2 id="s2">选中之后，还得改造</h2>
+<p>「午夜场」原本是影评博客的语言：片库、场次、放映员、散场请轻声。但我不是写影评的，我想让这个站是给写代码、做研究的人看的。</p>
+<p>改了三件事：</p>
+<ol><li><strong>票根变成文章信息卡</strong>——日期、篇幅、类型，还有「环境」那一行（Node 22 / macOS 15）。这张卡是整个站最有记忆点的地方，所以留了下来。</li><li><strong>深浅两套不是反色，是两种印法</strong>。夜场是米色票、深墨字；日场是酒红票、米色字。同一个版面，两张纸。</li><li><strong>名字全换了</strong>。一开始叫「毛边」，后来我定了「熵」，英文 Nektropy，于是品牌、RSS、标题、favicon 全改了一遍。</li></ol>
+<p>还有一个我后来才提的要求：示例文章里那个作者是「写了十年后端的工程师」，跟我身份对不上。于是五篇示例全换成高中生能写的东西——虽然那些文章后来也被我删干净了。</p>
+<h2 id="s3">从手写页面到生成器</h2>
+<p>最初的版本是手写 HTML。五篇文章，每篇一个文件，改一篇文章要同时改首页、归档、RSS 三个地方。改两次我就烦了。</p>
+<p>于是重构成现在这样：</p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button class="copy" type="button">复制</button></div><pre><code>content/   你写的东西（文章、关于、配置、图片）
+theme/     站点的样子（版式、样式、脚本）
+build.mjs  生成器
+site/      生成结果</code></pre></div>
+<p>生成器一千零六十一行，零依赖——模板引擎、Markdown 渲染、语法高亮都是手写的。为什么不用现成的框架？因为我需要的只有五件事：属性区、Markdown、代码高亮、文章列表、RSS。装一堆插件，出问题的时候反而不知道改哪。</p>
+<p>这个选择和站点本身的气质是一致的：能自己维护的东西，比功能多的东西可靠。</p>
+<h2 id="s4">发布</h2>
+<p>发布到 GitHub Pages，一条命令：</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button class="copy" type="button">复制</button></div><pre><code><span class="tok-k">node</span> build.mjs deploy</code></pre></div>
+<p>它做的事是：先构建，把 <code>site/</code> 复制到一个临时目录，在那里建一个只包含生成结果的分支，强推到远端，最后清理临时目录。所以主仓库的提交历史里没有生成出来的 HTML。</p>
+<p>第一次真正推送之前，我先用本地的一个裸仓库试了一遍——确认分支、文件清单、重复发布都正常，才推真的。这种事不适合拿线上赌。</p>
+<h2 id="s5">写一篇文章是什么体验</h2>
+<p>双击 <code>new-post.cmd</code>，只问一个问题：</p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button class="copy" type="button">复制</button></div><pre><code>新建一篇文章（Ctrl+C 放弃）
+
+标题：这个博客是怎么来的</code></pre></div>
+<p>然后生成文件。<strong>标题就是网址</strong>：</p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button class="copy" type="button">复制</button></div><pre><code>https://nektropy.github.io/Nblog/posts/这个博客是怎么来的.html</code></pre></div>
+<p>中文能用，我专门验证过（浏览器地址栏会显示成 <code>%E8%BF%99%E4%B8%AA…</code>，但能正常打开）。RSS 里的链接要百分号编码，否则有些阅读器解析不了——这个也是踩出来的。</p>
+<p>属性区只有三行：</p>
+<div class="code"><div class="code-bar"><span class="lang">yaml</span><button class="copy" type="button">复制</button></div><pre><code>---
+title: 这个博客是怎么来的
+date: 2026-12-06 14:55
+tags: [复盘, 博客]
+---</code></pre></div>
+<p>其余全自动：场次号、摘要（取正文第一段）、字数、本文目录、上下篇、归档、RSS。</p>
+<h2 id="s6">花时间最多的六个坑</h2>
+<p><strong>一、无头浏览器最小窗口是 518px。</strong> 我以为自己在截手机版，其实是把桌面版裁掉了右边。看着「文字被切了」，以为是响应式坏了，调了半天。后来改用 CDP 的设备模拟，才拿到真的 390px 视口。</p>
+<p><strong>二、PowerShell 5.1 的编码。</strong> <code>Set-Content -Encoding UTF8</code> 会加 BOM，构建器读 JSON 直接报错。更离谱的一次：我用一个正则批量处理文章，结果把文件里所有的 <code>e</code> 换成了 <code>n</code>——<code>title</code> 变成 <code>titln</code>，构建器报「缺少 title」，我盯着文件看了三分钟才发现。教训是：内容文件不用脚本批量改，用编辑器。</p>
+<p><strong>三、CSS 缓存。</strong> 改了样式线上没变，右侧目录跑到了文章末尾。我以为是布局 bug，准备重写。实际是浏览器拿着十分钟前的旧 CSS——那个版本里没有侧栏的规则，于是 <code>&lt;aside&gt;</code> 就老老实实排在了正文后面。后来给样式和脚本加了内容指纹（<code>style.css?v=9cd194ac</code>），改了就换地址。</p>
+<p><strong>四、锚点撞车。</strong> 目录点「预览和发布」，跳到了「标题」。原因是标题 id 只按 <code>##</code> 的数量编号，连续的 <code>###</code> 全拿到同一个 id。那篇长文有十九个标题，之前目录基本是错位的。</p>
+<p><strong>五、中文文件名。</strong> 能用，但有三件事要处理：RSS 链接编码、<code>git</code> 里显示成八进制转义、复制粘贴时容易带错。</p>
+<p><strong>六、段落里敲一次回车。</strong> 中文写作习惯里换行很常见，但 Markdown 会把单个换行当空格。我一开始的实现更粗暴——直接变成 <code>&lt;br&gt;</code>，结果每写一行就断开。现在的规则是：单换行只是折行，想真换行在行尾留两个空格或者加一个反斜杠。</p>
+<h2 id="s7">关于「用 AI 做站」</h2>
+<p>这个站从头到尾是我提需求、AI 写代码。</p>
+<p><strong>它擅长的事</strong>：改一百遍也不抱怨；能记住整个项目的约定（「零依赖」「票根只在宽屏出现」这种）；会自己截图检查，发现我根本没注意的问题；我说「这块看着死板」，它能给出三个方向。</p>
+<p><strong>它不擅长的事</strong>：不知道我到底要什么感觉。第一次给的四套主题，水平都不差，但选哪套完全是我的判断。它也倾向于做「正确」的选择——比如最开始的四套里，它自己标注推荐了「墨与纸」，理由是「最不会被误认为别人的博客」。</p>
+<p><strong>我学到的</strong>：需求越具体，产出越接近。「深色」得到的是任意一种深色；「像午夜放映厅的节目单，文章是场次，环境印在票根上」得到的是现在这个站。</p>
+<h2 id="s8">现在这个站</h2>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>数字</th></tr></thead><tbody><tr><td>页面</td><td>6 个（首页、归档、关于、3 篇文章）</td></tr><tr><td>体积</td><td>去掉图片约 82KB</td></tr><tr><td>JS</td><td>6.6KB，只做换灯、复制代码、目录滚动</td></tr><tr><td>依赖</td><td>0 个</td></tr><tr><td>部署</td><td>一次约 30 秒</td></tr><tr><td>提交</td><td>十几次，11 月 28 日 → 12 月 6 日</td></tr></tbody></table></div>
+<h2 id="s9">如果重来一次</h2>
+<ol><li><strong>一开始就上生成器</strong>，别手写五个页面。</li><li><strong>一开始就把名字定死</strong>。改名不难，但要改十几处，还容易漏。</li><li><strong>图片压缩放在第一次放图之前做</strong>。第一张截图 1.3MB，压完 422KB。</li><li><strong>别用脚本批量改文章正文</strong>。真的，别。</li></ol>
+<hr>
+<p>这篇是草稿。等我哪天觉得可以见人了，再去掉 <code>draft: true</code>。</p>
+        </div>
+
+        <nav class="pager" aria-label="文章导航">
+
+          <a href="HTML教程-从入门到贪吃蛇.html">
+            <span class="dir">更新的一篇</span>
+            <span class="t">HTML教程 - 从入门到贪吃蛇</span>
+          </a>
+
+
+
+          <a class="next" href="nblog-guide.html">
+            <span class="dir">更早的一篇</span>
+            <span class="t">Nblog使用指南</span>
+          </a>
+
+
+        </nav>
+      </div>
+
+
+      <aside class="article-rail" aria-label="本文目录">
+        <p class="rail-label">本文目录</p>
+        <ol class="rail-list">
+
+          <li><a href="#s1">先做四个主题让它挑</a></li>
+
+          <li><a href="#s2">选中之后，还得改造</a></li>
+
+          <li><a href="#s3">从手写页面到生成器</a></li>
+
+          <li><a href="#s4">发布</a></li>
+
+          <li><a href="#s5">写一篇文章是什么体验</a></li>
+
+          <li><a href="#s6">花时间最多的六个坑</a></li>
+
+          <li><a href="#s7">关于「用 AI 做站」</a></li>
+
+          <li><a href="#s8">现在这个站</a></li>
+
+          <li><a href="#s9">如果重来一次</a></li>
+
+        </ol>
+        <p class="rail-foot">第 4 场 · 1836 字</p>
+      </aside>
+
+    </div>
+  </article>
+</main>
+
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>放映员：熵。高中生，喜欢在电脑和互联网上瞎折腾。文中的东西都是我自己试出来的，别直接拿去用。</p>
+    <span class="sign"><a href="../feed.xml">RSS</a> / <a href="mailto:psz0410@163.com">写信</a> / 散场请轻声</span>
+  </div>
+</footer>
+
+</body>
+</html>

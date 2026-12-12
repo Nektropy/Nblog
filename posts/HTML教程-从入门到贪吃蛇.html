@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML教程 - 从入门到贪吃蛇 · 熵 NEKTROPY</title>
+<meta name="description" content="一套写给“不擅长记忆”的中文网页入门教程：从“网页是什么”开始，以“做一个贪吃蛇”为项目，直到做出一个能玩的贪吃蛇。 每一行代码都配完整的英文单词和翻译，每个概…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100F">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EFE7DA">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("mb-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&family=Noto+Serif+SC:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=3a4a5446">
+<script src="../assets/theme.js?v=3a4a5446" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="../index.html"><b>熵</b><em>NEKTROPY</em></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../archive.html">归档</a>
+      <a href="../about.html">放映员</a>
+    </nav>
+    <div class="lamp" role="group" aria-label="明暗模式">
+      <button type="button" data-set-theme="light" aria-pressed="false" title="日场：浅色（快捷键 D）">日场</button>
+      <button type="button" data-set-theme="dark" aria-pressed="true" title="夜场：深色（快捷键 D）">夜场</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="article">
+    <p class="crumb"><a href="../index.html">片库</a><span>/</span>2026<span>/</span>十二月</p>
+
+    <div class="article-body has-rail">
+      <div class="article-main">
+        <div class="article-head">
+          <p class="kicker">第 5 场</p>
+          <h1>HTML教程 - 从入门到贪吃蛇</h1>
+          <div class="meta-row">
+            <time datetime="2026-12-06 15:24">2026 · 12 · 06　15:24</time>
+            <span>2252 字</span>
+            <span class="tag">随笔 / 工具</span>
+            <span>含代码</span>
+          </div>
+        </div>
+
+
+        <details class="toc">
+          <summary>本文目录</summary>
+          <ol>
+
+            <li><a href="#s1">一、这套教程解决什么问题</a></li>
+
+            <li><a href="#s2">二、学完你能得到什么</a></li>
+
+            <li><a href="#s3">三、内容结构</a></li>
+
+            <li><a href="#s7">四、两个专门讲透的坑</a></li>
+
+            <li><a href="#s10">五、为“不擅长记忆”设计的三层回查体系</a></li>
+
+            <li><a href="#s11">六、18 个“代码的由来”小故事</a></li>
+
+            <li><a href="#s12">七、文件清单</a></li>
+
+            <li><a href="#s13">八、怎么使用</a></li>
+
+            <li><a href="#s17">九、技术说明</a></li>
+
+            <li><a href="#s18">十、适合谁</a></li>
+
+            <li><a href="#s19">十一、不适合谁</a></li>
+
+            <li><a href="#s20">十二、学习时记得的三句话</a></li>
+
+            <li><a href="#s21">十三、开源声明</a></li>
+
+          </ol>
+        </details>
+
+
+        <div class="prose">
+<blockquote><p>一套写给“不擅长记忆”的中文网页入门教程：从“网页是什么”开始，以“做一个贪吃蛇”为项目，直到做出一个能玩的贪吃蛇。每一行代码都配完整的英文单词和翻译，每个概念都配一个小故事。</p></blockquote>
+<p><strong>在线地址：</strong> <a href="https://nektropy.github.io/html-learning/" target="_blank" rel="noopener noreferrer">https://nektropy.github.io/html-learning/</a> <strong>仓库地址：</strong> <a href="https://github.com/Nektropy/html-learning" target="_blank" rel="noopener noreferrer">https://github.com/Nektropy/html-learning</a></p>
+<h2 id="s1">一、这套教程解决什么问题</h2>
+<p>市面上的 HTML 教程大多有同一个毛病：<strong>默认你记得住</strong>。写到第三章时，前面的 <code>charSet</code>、<code>getElementById</code>、<code>nextDirection</code> 已经没人再解释了，而你只能一边翻一边猜。</p>
+<p>这套教程的出发点正好相反：</p>
+<div class="table-wrap"><table><thead><tr><th>普通教程</th><th>这套教程</th></tr></thead><tbody><tr><td>代码里的缩写当常识</td><td>每个缩写都展开成完整单词 + 中文翻译</td></tr><tr><td>学完就忘，没处回查</td><td>每章都有单词表，首页有速查卡，随时回翻</td></tr><tr><td>概念干巴巴</td><td>每个概念配一个真实的由来小故事，帮助理解和记忆</td></tr><tr><td>一口气丢一大段代码</td><td>拆成 11 个能单独运行的小步骤，每步只讲一个概念</td></tr><tr><td>只教“能跑”的代码</td><td>专门讲“看起来能跑、玩起来不对劲”的坑</td></tr></tbody></table></div>
+<p>一句话：<strong>你不需要背住任何东西，只需要知道去哪里查。</strong></p>
+<hr>
+<h2 id="s2">二、学完你能得到什么</h2>
+<p>一个<strong>完全由你自己写出来</strong>的贪吃蛇网页游戏：</p>
+<ul><li>方向键控制，撞墙和咬到自己都会结束</li><li>吃到食物变长、加分、越吃越快</li><li>空格暂停 / 继续，R 重开，Enter 开始</li><li>开始页与结束页，最高分保存在本地</li><li>深色圆角界面，带网格线和圆角蛇身</li></ul>
+<p>以及更重要的：<strong>一套“查得到、读得懂、改得动”的代码阅读能力。</strong></p>
+<hr>
+<h2 id="s3">三、内容结构</h2>
+<p>整套教程由 3 篇正文 + 13 个可运行示例组成，共 21 个 HTML 文件、约 4700 行、13.6 万字符。</p>
+<h3 id="s4">第 1 — 4 章 · HTML 基础（601 行）</h3>
+<ul><li>网页到底是什么：一个普通文本文件 + 标记</li><li>HTML 名字的由来：HyperText、Markup、Language 逐个拆开讲</li><li>HTML 骨架：<code>DOCTYPE</code>、<code>html</code>、<code>head</code>、<code>meta charset</code>、<code>body</code></li><li>内容标签：标题 <code>h1</code>–<code>h6</code>、段落 <code>p</code>、换行 <code>br</code>、加粗 <code>strong</code>、斜体 <code>em</code></li><li>列表 <code>ul</code> / <code>ol</code> / <code>li</code>、图片 <code>img</code>、链接 <code>a</code></li><li>小练习：写一个属于自己的介绍页，并附检查清单</li></ul>
+<h3 id="s5">第 5 — 9 章 · CSS 基础（622 行）</h3>
+<ul><li>CSS 全称 Cascading Style Sheets，三个词分别是什么意思</li><li>选择器：标签 / class / id 的区别，以及“class 加点，id 加井号”的口诀</li><li>盒子模型：content、padding、border、margin，页面里直接画了示意图</li><li>颜色为什么是 0–255、为什么写作 <code>#ff0000</code></li><li>字体、字号、字重、行高、居中的三种写法</li><li>布局入门：<code>display</code> 的几种取值、<code>flex</code> 居中公式、<code>grid</code> 划格子</li><li>每一节都配了<strong>能直接看到效果</strong>的演示区块</li></ul>
+<h3 id="s6">第 10 — 11 章 · 从零做贪吃蛇（重点，1093 行）</h3>
+<p>11 个渐进式步骤，每一步都能单独打开运行：</p>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>学到什么</th></tr></thead><tbody><tr><td>第 1 步</td><td><code>&lt;canvas&gt;</code> 画布、<code>getContext(&quot;2d&quot;)</code>、画第一个方块</td></tr><tr><td>第 2 步</td><td>变量、<code>const</code> / <code>let</code>、“先清空再画”</td></tr><tr><td>第 3 步</td><td>数组、对象、<code>forEach</code>、为什么下标从 0 开始</td></tr><tr><td>第 4 步</td><td>键盘事件、事件监听器、方向表</td></tr><tr><td>第 5 步</td><td><code>requestAnimationFrame</code> 游戏循环、<code>unshift</code> + <code>pop</code></td></tr><tr><td>第 6 步</td><td>用“状态”决定游戏是否结束、撞墙检测</td></tr><tr><td>第 7 步</td><td><code>Math.random</code> + <code>Math.floor</code> 生成随机食物位置</td></tr><tr><td>第 8 步</td><td>吃到食物就变长、加分、把分数推到页面上</td></tr><tr><td>第 9 步</td><td><code>some</code> 检测撞到自己</td></tr><tr><td>第 10 步</td><td>用 HTML + CSS 做开始页、结束页、遮罩层</td></tr><tr><td>第 11 步</td><td><strong>方向缓冲</strong>：修掉“快速连按会自杀”的坑</td></tr></tbody></table></div>
+<p>最后还有“加餐”：空格暂停、R 重开、最高分本地存储、阻止方向键滚动页面。</p>
+<hr>
+<h2 id="s7">四、两个专门讲透的坑</h2>
+<p>这两个坑，很多教程都不会提，但真实玩家一分钟就会碰到。</p>
+<h3 id="s8">坑 1：快速连按方向键会“自杀”</h3>
+<p>蛇向右走时，如果在同一秒内先按 ↑ 再按 ←：</p>
+<ol><li>第一下：方向改成“上”，但蛇还没机会走一步；</li><li>第二下：方向又被覆盖成“左”；</li><li>下一步直接往左，撞进自己的身体 —— 你明明没按错，却死了。</li></ol>
+<p><strong>解法：</strong> 按键时不动 <code>direction</code>，只记到 <code>nextDirection</code> 里；等蛇真的走了一步，再把等待的方向装上去。</p>
+<h3 id="s9">坑 2：按方向键整个网页在滚动</h3>
+<p>方向键和空格在浏览器里有默认行为。<strong>解法：</strong> 在 <code>keydown</code> 里先 <code>event.preventDefault()</code> 拦掉。</p>
+<p>仓库里的 <code>贪吃蛇_原型版.html</code> <strong>故意保留了这个坑</strong>，你可以亲手复现，再对照第 11 步的修法。</p>
+<hr>
+<h2 id="s10">五、为“不擅长记忆”设计的三层回查体系</h2>
+<ol><li><strong>章内单词表</strong>（共 32 处）：每学完一块内容，就在旁边放一张 <code>单词 → 全称 → 中文 → 词性</code> 的表。</li><li><strong>首页速查卡</strong>：HTML 标签、常用属性、CSS 属性、JavaScript 常用词，四张表集中在一页。</li><li><strong>常见错误对照表</strong>：把 12 种新手最常遇到的现象（乱码、后缀变成 <code>.txt</code>、CSS 不生效、控制台报 <code>null</code>……）列成“现象 → 原因 → 怎么办”。</li></ol>
+<p>外加一条贯穿全文的建议：<strong>学会按 F12 打开控制台看红色报错。</strong></p>
+<hr>
+<h2 id="s11">六、18 个“代码的由来”小故事</h2>
+<p>每个故事都对应一个具体概念，用来帮助理解、也帮助记忆：</p>
+<div class="table-wrap"><table><thead><tr><th>故事</th><th>对应概念</th></tr></thead><tbody><tr><td>互联网最初只有“超文本”三个字</td><td>HTML 里 Hyper 的含义</td></tr><tr><td>这段骨架为什么叫 “Hello World”</td><td>第一课为什么总是打印这句话</td></tr><tr><td>为什么“加粗”和“强调”要分成两个标签</td><td><code>b</code> / <code>strong</code> / <code>em</code> 的区别</td></tr><tr><td>为什么从 0 数起</td><td>数组下标从 0 开始的历史原因</td></tr><tr><td>为什么是 0 到 255，为什么是 ff</td><td>颜色的 RGB 与十六进制</td></tr><tr><td>id 的祖先：SGML 里的“唯一编号”</td><td>class 与 id 的区别</td></tr><tr><td>为什么突然给网页加了第五种盒子</td><td><code>box-sizing: border-box</code> 的来历</td></tr><tr><td>CSS 一开始只是个“排版建议”</td><td>CSS 与 Cascading 的诞生</td></tr><tr><td>让浏览器“下次再画”的那一招</td><td><code>requestAnimationFrame</code></td></tr><tr><td>那个被抄了无数遍的 <code>&lt;canvas&gt;</code></td><td>画布标签的历史</td></tr><tr><td>为它改过两次名字的这个词</td><td><code>var</code> → <code>let</code> / <code>const</code></td></tr><tr><td>“监听器”这个比喻</td><td><code>addEventListener</code></td></tr><tr><td>1976 年，贪吃蛇本来叫“封锁”</td><td>街机 Blockade 与诺基亚 Snake</td></tr><tr><td>游戏开发者的“状态机”</td><td><code>status</code> 字段的设计思路</td></tr><tr><td>为什么是“伪”随机</td><td><code>Math.random</code> 的本质</td></tr><tr><td>那个让我抓狂的 180 度转身</td><td>方向缓冲的由来</td></tr><tr><td>“手感”是个专业词：game feel</td><td>为什么规则对但玩起来不对</td></tr><tr><td>那个让网页能“自己干活”的函数</td><td>JavaScript 的诞生与命名</td></tr></tbody></table></div>
+<hr>
+<h2 id="s12">七、文件清单</h2>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button class="copy" type="button">复制</button></div><pre><code>html-learning/
+├── index.html                    首页：学习路线、速查卡、常见错误对照表
+├── 第1-4章_HTML基础.html           HTML 入门
+├── 第5-9章_CSS基础.html            CSS 入门
+├── 第10-11章_贪吃蛇教程.html       重点：11 步渐进式教程
+├── 贪吃蛇_最终版.html              成品：暂停 / 重开 / 最高分
+├── 贪吃蛇_原型版.html              故意保留踩坑问题的早期版本
+├── 样板_你好世界.html              第 2 章的最小骨架样板
+├── 样板_我的介绍页.html            第 3 章的拼装结果样板
+├── 样板_卡片.html                 第 5 — 9 章的 CSS 效果样板
+├── 贪吃蛇_步骤/
+│   ├── step1.html … step11.html   每一步都能单独运行
+├── README.md
+└── .nojekyll                      GitHub Pages 用</code></pre></div>
+<hr>
+<h2 id="s13">八、怎么使用</h2>
+<h3 id="s14">在线看</h3>
+<p>直接打开 <a href="https://nektropy.github.io/html-learning/" target="_blank" rel="noopener noreferrer">https://nektropy.github.io/html-learning/</a>，所有页面互相有链接。</p>
+<h3 id="s15">本地看</h3>
+<ol><li>克隆或下载整个文件夹；</li><li>双击 <code>index.html</code>，用浏览器打开即可，<strong>不需要安装任何东西</strong>；</li><li>想用本地服务器：<code>python -m http.server 8000</code>，然后访问 <a href="http://localhost:8000/" target="_blank" rel="noopener noreferrer">http://localhost:8000/</a>。</li></ol>
+<h3 id="s16">推荐学习路线</h3>
+<ol><li><strong>先玩一遍</strong> <code>贪吃蛇_最终版.html</code>，知道目标长什么样；</li><li>读第 1 — 4 章，跟着写一个介绍页（不追求好看，能打开就行）；</li><li>读第 5 — 9 章，边读边改 <code>样板_卡片.html</code>，每改一个属性就刷新看一次；</li><li>读第 10 章，<strong>从 step1 开始，每一步都自己抄一遍</strong>，跑通了再抄下一个；</li><li>读第 11 章，理解那个“快速连按会自杀”的坑；</li><li>自己改颜色、改速度、加功能 —— 读得懂最终版，就算毕业了。</li></ol>
+<hr>
+<h2 id="s17">九、技术说明</h2>
+<ul><li><strong>纯静态</strong>：全部是单个 HTML 文件，HTML + CSS + JavaScript 都写在同一个文件里，方便逐段抄写。</li><li><strong>零依赖</strong>：没有构建步骤、没有 npm 包、没有框架、不联网也能运行。</li><li><strong>零门槛</strong>：任何现代浏览器都能打开，包括手机浏览器。</li><li><strong>可部署</strong>：仓库已配置 GitHub Actions 工作流，推送到 <code>main</code> 即自动部署到 GitHub Pages。</li><li><strong>适配移动端</strong>：贪吃蛇画布使用自适应宽度，小屏也能完整显示。</li></ul>
+<hr>
+<h2 id="s18">十、适合谁</h2>
+<ul><li>想从零开始学网页、但<strong>记性不好</strong>的人；</li><li>学过一次 HTML/CSS、<strong>又忘了大半</strong>、需要快速捡回来的人；</li><li>想给孩子 / 学生讲网页，需要<strong>通俗语言 + 小故事</strong>的老师或家长；</li><li>想找一个<strong>看得懂、改得动</strong>的完整可运行小项目的人。</li></ul>
+<h2 id="s19">十一、不适合谁</h2>
+<ul><li>想系统深入学前端工程化、框架、性能优化的开发者（这只是一套入门教程）；</li><li>完全不想动手、只想看视频的人（这套教程的核心是<strong>自己抄一遍</strong>）。</li></ul>
+<hr>
+<h2 id="s20">十二、学习时记得的三句话</h2>
+<ol><li><strong>不用背。</strong> 需要记的东西，教程里已经替你列表了。</li><li><strong>先跑起来，再弄懂。</strong> 每个步骤都能单独运行，跑通比看懂更有用。</li><li><strong>出了错先按 F12。</strong> 红色那行字会告诉你哪一行出了问题。</li></ol>
+<hr>
+<h2 id="s21">十三、开源声明</h2>
+<p>本项目采用 <strong>MIT 许可证</strong> 开源。你可以自由使用、修改和分发，包括商业用途，只需保留原版权声明和许可声明。详见LICENSE。</p>
+<p>Copyright (c) 2026 nektropy</p>
+        </div>
+
+        <nav class="pager" aria-label="文章导航">
+
+
+          <div></div>
+
+
+          <a class="next" href="这个博客是怎么来的.html">
+            <span class="dir">更早的一篇</span>
+            <span class="t">这个博客是怎么来的</span>
+          </a>
+
+
+        </nav>
+      </div>
+
+
+      <aside class="article-rail" aria-label="本文目录">
+        <p class="rail-label">本文目录</p>
+        <ol class="rail-list">
+
+          <li><a href="#s1">一、这套教程解决什么问题</a></li>
+
+          <li><a href="#s2">二、学完你能得到什么</a></li>
+
+          <li><a href="#s3">三、内容结构</a></li>
+
+          <li><a href="#s7">四、两个专门讲透的坑</a></li>
+
+          <li><a href="#s10">五、为“不擅长记忆”设计的三层回查体系</a></li>
+
+          <li><a href="#s11">六、18 个“代码的由来”小故事</a></li>
+
+          <li><a href="#s12">七、文件清单</a></li>
+
+          <li><a href="#s13">八、怎么使用</a></li>
+
+          <li><a href="#s17">九、技术说明</a></li>
+
+          <li><a href="#s18">十、适合谁</a></li>
+
+          <li><a href="#s19">十一、不适合谁</a></li>
+
+          <li><a href="#s20">十二、学习时记得的三句话</a></li>
+
+          <li><a href="#s21">十三、开源声明</a></li>
+
+        </ol>
+        <p class="rail-foot">第 5 场 · 2252 字</p>
+      </aside>
+
+    </div>
+  </article>
+</main>
+
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>放映员：熵。高中生，喜欢在电脑和互联网上瞎折腾。文中的东西都是我自己试出来的，别直接拿去用。</p>
+    <span class="sign"><a href="../feed.xml">RSS</a> / <a href="mailto:psz0410@163.com">写信</a> / 散场请轻声</span>
+  </div>
+</footer>
+
+</body>
+</html>

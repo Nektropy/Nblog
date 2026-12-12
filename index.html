@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熵 Nektropy · 一个高中生的技术笔记本</title>
+<meta name="description" content="熵（Nektropy）的放映日志：折腾、学习笔记、读书与科幻。夜场读代码，日场读字。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100F">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EFE7DA">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("mb-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500&family=Noto+Serif+SC:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=3a4a5446">
+<script src="assets/theme.js?v=3a4a5446" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="index.html"><b>熵</b><em>NEKTROPY</em></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="archive.html">归档</a>
+      <a href="about.html">放映员</a>
+    </nav>
+    <div class="lamp" role="group" aria-label="明暗模式">
+      <button type="button" data-set-theme="light" aria-pressed="false" title="日场：浅色（快捷键 D）">日场</button>
+      <button type="button" data-set-theme="dark" aria-pressed="true" title="夜场：深色（快捷键 D）">夜场</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="poster" aria-labelledby="now-showing">
+    <div class="poster-in">
+      <div>
+        <p class="kicker">
+          <span class="only-dark">今 晚 放 映</span>
+          <span class="only-light">今 日 场 · MATINEE</span>
+        </p>
+        <h1 id="now-showing">HTML教程 - 从入门到贪吃蛇</h1>
+
+        <p class="sub">一套写给“不擅长记忆”的中文网页入门教程：从“网页是什么”开始，以“做一个贪吃蛇”为项目，直到做出一个能玩的贪吃蛇。 每一行代码都配完整的英文单词和翻译，每个概念都配一个小故事。</p>
+
+
+        <a class="cta" href="posts/HTML教程-从入门到贪吃蛇.html">开始放映</a>
+
+      </div>
+
+      <aside class="stub" aria-label="本期信息">
+        <div class="stub-top"><span>熵 · NEKTROPY</span><span>ADMIT ONE</span></div>
+        <p class="stub-title">第 5 场</p>
+        <dl>
+          <dt>日期</dt><dd>2026 · 12 · 06　15:24</dd>
+          <dt>篇幅</dt><dd>2252 字</dd>
+          <dt>类型</dt><dd>随笔 / 工具</dd>
+        </dl>
+        <p class="stub-no"><span>NO. 000005</span><span>一人一票</span></p>
+      </aside>
+
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p class="status-strip">
+      <b>现在在折腾</b> 用DeepSeek Harness做我想做的东西，随意创造
+      <span class="aside">第一次来会跟随系统的明暗设置，手动换过之后就记住你的选择</span>
+    </p>
+
+    <section class="bill" aria-labelledby="bill-title">
+      <div class="bill-head">
+        <h2 id="bill-title">片库</h2>
+        <span>按放映时间倒序 / 共 5 场</span>
+      </div>
+
+
+      <a class="act" href="posts/HTML教程-从入门到贪吃蛇.html">
+        <time datetime="2026-12-06 15:24">12 · 06</time>
+        <div>
+          <h3>HTML教程 - 从入门到贪吃蛇</h3>
+          <p>一套写给“不擅长记忆”的中文网页入门教程：从“网页是什么”开始，以“做一个贪吃蛇”为项目，直到做出一个能玩的贪吃蛇。 每一行代码都配完整的英文单词和翻译，每个概…</p>
+        </div>
+        <span class="act-meta">2252 字<span class="tag">随笔 / 工具 <span class="code-mark" title="含代码"><span class="sr-only">含代码</span>&lt;/&gt;</span></span></span>
+      </a>
+
+      <a class="act" href="posts/这个博客是怎么来的.html">
+        <time datetime="2026-12-06 14:55">12 · 06</time>
+        <div>
+          <h3>这个博客是怎么来的</h3>
+          <p>十一月二十八号晚上开始，到十二月六号，断断续续做了两周。这篇把过程完整记一遍：决定了什么、改过什么、在哪儿卡住、最后悔的是什么。</p>
+        </div>
+        <span class="act-meta">1836 字<span class="tag">复盘 / 博客 <span class="code-mark" title="含代码"><span class="sr-only">含代码</span>&lt;/&gt;</span></span></span>
+      </a>
+
+      <a class="act" href="posts/nblog-guide.html">
+        <time datetime="2026-11-29 11:00">11 · 29</time>
+        <div>
+          <h3>Nblog使用指南</h3>
+          <p>这一篇既是给未来的我写的说明书，也是一张 Markdown 的测试页——下面每个语法点都当场跑给你看。</p>
+        </div>
+        <span class="act-meta">1288 字<span class="tag">指南 / 博客 <span class="code-mark" title="含代码"><span class="sr-only">含代码</span>&lt;/&gt;</span></span></span>
+      </a>
+
+      <a class="act" href="posts/晶胞在线预览器.html">
+        <time datetime="2026-11-28 23:11">11 · 28</time>
+        <div>
+          <h3>晶胞在线预览器</h3>
+          <p>自制的晶胞预览工具（由AI辅助制作），可帮助教师更直观地教学，便于学生理解。把抽象的晶胞知识可视化。</p>
+        </div>
+        <span class="act-meta">225 字<span class="tag">工具 / 自制</span></span>
+      </a>
+
+      <a class="act" href="posts/AI将再次解放劳动力.html">
+        <time datetime="2026-11-28 22:35">11 · 28</time>
+        <div>
+          <h3>AI将再次解放劳动力</h3>
+          <p>文字刚出现时，苏格拉底借埃及国王之口批评文字的发明，说人们学会文字后会依赖外部符号，不再用心记忆，看起来知道很多，其实并没有真正学到什么。</p>
+        </div>
+        <span class="act-meta">1255 字<span class="tag">AI / 随笔</span></span>
+      </a>
+
+
+
+    </section>
+  </div>
+</main>
+
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>放映员：熵（Nektropy）。高中生，喜欢在电脑和互联网上瞎折腾。这里不放广告，也不做订阅弹窗——想追更就用 RSS，想聊天就写信。</p>
+    <span class="sign"><a href="feed.xml">RSS</a> / <a href="mailto:psz0410@163.com">写信</a> / 散场请轻声</span>
+  </div>
+</footer>
+
+</body>
+</html>
